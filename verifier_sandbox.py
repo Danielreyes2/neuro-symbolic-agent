@@ -43,6 +43,24 @@ FORBIDDEN_CALLS: FrozenSet[str] = frozenset(
     }
 )
 
+FORBIDDEN_ATTR_CALLS: FrozenSet[str] = frozenset(
+    {
+        "exec",
+        "compile",
+        "open",
+        "__import__",
+        "input",
+        "breakpoint",
+        "globals",
+        "locals",
+        "vars",
+        "getattr",
+        "setattr",
+        "delattr",
+        "memoryview",
+    }
+)
+
 SAFE_BUILTINS_NAMES: Tuple[str, ...] = (
     "abs",
     "all",
@@ -206,7 +224,7 @@ def validate_ast(
             func = node.func
             if isinstance(func, ast.Name) and func.id in FORBIDDEN_CALLS:
                 return False, True, f"Disallowed builtin call: '{func.id}'", tree
-            if isinstance(func, ast.Attribute) and func.attr in FORBIDDEN_CALLS:
+            if isinstance(func, ast.Attribute) and func.attr in FORBIDDEN_ATTR_CALLS:
                 return False, True, f"Disallowed attribute call: '{func.attr}'", tree
         elif isinstance(node, ast.Attribute):
             if node.attr.startswith("__") and node.attr.endswith("__"):

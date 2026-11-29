@@ -33,7 +33,6 @@ import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-import gradio as gr
 from ortools.sat.python import cp_model
 
 from frontier_benchmark import call_gemini, load_api_key
@@ -588,7 +587,9 @@ def run_security_lab(spec_json_str: str, action_mode: str) -> Tuple[str, str, st
     return status, completion, json.dumps({"reward": reward, **info}, indent=2), render_schedule_html(spec, assign)
 
 
-def build_ui() -> gr.Blocks:
+def build_ui() -> Any:
+    import gradio as gr
+
     rw_names = list(REAL_WORLD_PRESETS.keys())
     lab_names = list(LAB_PRESETS.keys())
 
@@ -698,6 +699,8 @@ def build_ui() -> gr.Blocks:
 
 
 def main() -> None:
+    import gradio as gr
+
     parser = argparse.ArgumentParser()
     parser.add_argument("--share", action="store_true")
     parser.add_argument("--port", type=int, default=7860)

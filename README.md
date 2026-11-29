@@ -53,6 +53,16 @@ Strictly larger and more constrained than any training instance (`6–7` workers
 > 1. **Neuro-Symbolic > Pure LLM:** Even a frontier Gemini model scores **`0/30` (`0%` feasible, `0%` optimal)** without a symbolic solver; wiring it into our AST-whitelisted solver sandbox jumps it to **`96.7%` (`29/30`)**.
 > 2. **GRPO unlocks small local models:** A 4-bit 8B open-weight model improves **8.5× on OOD (`6.7% → 56.7%`)** and **4.7× on standard eval (`16.7% → 78.0%`)**, crushing frontier Pure-LLM by **+56.7 pts** while running locally on a single L4 GPU.
 
+### 3. Real-World Messy Natural Language + UNSAT Conflict Proofs (30 Slack/Email Requests)
+
+Evaluated on 30 realistic plain-English workplace scheduling requests (`15` feasible + `15` deliberately impossible across clique-conflict, capacity-overload, and availability-deadlock archetypes) in `results/messy_unsat_eval_results.json`:
+
+| Pipeline (`gemini-3.5-flash-lite`) | Overall Acc (30) | Messy Feasible Optimal (15) | UNSAT Detection (15) | Verified Z3 UNSAT Core | Hallucinated Schedule on UNSAT | Mean Latency |
+|---|---:|---:|---:|---:|---:|---:|
+| **Pure-LLM (No Solver)** | 33.3% | **0.0%** (`0/15`) | 66.7% (`10/15`) | **0.0%** | **33.3%** (`5/15`) | 4.74s |
+| **1-Stage Direct Code-Gen + Sandbox** | 30.0% | 13.3% (`2/15`) | 46.7% (`7/15`) | 46.7% | **0.0%** | 3.63s |
+| **2-Stage Real-World App (`app.py`: NL → Spec → CP-SAT / Z3 Core)** | **86.7%** (`26/30`) | **93.3%** (`14/15`) | **80.0%** (`12/15`) | **80.0%** (`12/15`) | **0.0%** (`0/15`) | **3.43s** |
+
 ---
 
 ## Repository Structure

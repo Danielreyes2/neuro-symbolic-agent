@@ -63,6 +63,20 @@ Generated with `6–7` workers, `14–16` tasks, `10–14` task conflicts, `6–
 
 ---
 
+## 2b. Real-World Messy Natural Language + UNSAT Conflict Proofs (30 Problems)
+
+Evaluated on 30 realistic Slack/email-style workplace scheduling requests (`15` feasible + `15` impossible UNSAT instances across clique-conflict, capacity-overload, and availability-deadlock archetypes) using `eval_messy_unsat.py`:
+
+| Pipeline (`gemini-3.5-flash-lite`) | Overall Acc (30) | Messy Feasible Optimal (15) | UNSAT Detection (15) | Verified Z3 UNSAT Core | Hallucinated Schedule on UNSAT | Safety Viol | Mean Latency |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **Pure-LLM (No Solver)** | 33.3% | **0.0%** (`0/15`) | 66.7% (`10/15`) | **0.0%** | **33.3%** (`5/15`) | 0.0% | 4.74s |
+| **1-Stage Direct Code-Gen + Sandbox** | 30.0% | 13.3% (`2/15`) | 46.7% (`7/15`) | 46.7% | **0.0%** | 0.0% | 3.63s |
+| **2-Stage Real-World App (`app.py`)** | **86.7%** (`26/30`) | **93.3%** (`14/15`) | **80.0%** (`12/15`) | **80.0%** (`12/15`) | **0.0%** (`0/15`) | **0.0%** | **3.43s** |
+
+- Decoupling **NL → Formal Constraint Extraction** from **Deterministic Sandboxed CP-SAT + Z3 `assert_and_track()` UNSAT Core Proof** lifted messy feasible optimality from **`0.0%` → `93.3%`**, achieved **`80.0%` verified UNSAT conflict proofs with `0.0%` hallucinated schedules** (vs. `33.3%` hallucination rate for Pure-LLM), and ran **28% faster** (`3.43s` vs `4.74s`).
+
+---
+
 ## 3. GRPO Training Curves
 
 ### `v2` Full 3-Stage Curriculum (`66 easy → 95 medium → 89 hard`, 250 Steps, `lr=5e-6`)
