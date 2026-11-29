@@ -134,16 +134,23 @@ def load_data() -> Dict[str, Any]:
             "roundtrip": m_raw.get("sandbox_unsat_roundtrip_check", {}),
         }
 
+    messy_eval_path = RESULTS_DIR / "messy_unsat_eval_results.json"
+    messy_eval_data: Optional[Dict[str, Any]] = None
+    if messy_eval_path.exists():
+        messy_eval_data = json.loads(messy_eval_path.read_text(encoding="utf-8"))
+
     return {
         "eval_150": eval_150,
         "ood_30": ood_30,
         "frontier": frontier_data,
         "messy_unsat": messy_summary,
+        "messy_eval": messy_eval_data,
         "train_curve": train_curve,
         "curve_mode": curve_mode,
         "has_v2": eval_150["v2_full_curriculum_grpo"] is not None,
         "has_ood": bool(ood_30),
         "has_frontier": frontier_data is not None,
+        "has_messy_eval": messy_eval_data is not None,
     }
 
 
@@ -456,6 +463,18 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       </div>
       <div class="legend" id="legend-frontier"></div>
       <div class="chart-wrap" id="chart-frontier"></div>
+    </div>
+
+    <div class="card" id="messy-card" style="margin-top:18px; display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+        <div>
+          <div style="font-weight:700;">Real-World Messy English + UNSAT Conflict Proofs (30 Slack/Email Requests)</div>
+          <div style="font-size:13px; color:var(--muted);">15 feasible workplace requests + 15 impossible (UNSAT) requests — measuring optimal solve rate, verified Z3 UNSAT cores, and hallucination prevention.</div>
+        </div>
+        <span class="pill">0% Hallucinated Schedules on UNSAT</span>
+      </div>
+      <div class="legend" id="legend-messy"></div>
+      <div class="chart-wrap" id="chart-messy"></div>
     </div>
   </section>
 
@@ -964,12 +983,46 @@ function renderFrontierChart() {
   drawGroupedBars("chart-frontier", ["OOD Pass@1", "OOD Pass@3", "OOD Feasible@1", "OOD Feasible@3"], series, 100);
 }
 
+function renderMessyChart() {
+  if (!DATA.has_messy_eval) return;
+  document.getElementById("messy-card").style.display = "block";
+  const m = DATA.messy_eval;
+  const series = [];
+  if (m.pure_llm) {
+    const s = m.pure_llm.summary;
+    series.push({
+      label: "Pure-LLM (No Solver)",
+      color: "#fbbf24",
+      values: [s.overall_accuracy * 100, s.feasible_optimal_rate * 100, s.unsat_verified_core_rate * 100, (1 - s.hallucination_rate_on_unsat) * 100],
+    });
+  }
+  if (m.neuro_symbolic_direct) {
+    const s = m.neuro_symbolic_direct.summary;
+    series.push({
+      label: "1-Stage Direct Code-Gen",
+      color: "#38bdf8",
+      values: [s.overall_accuracy * 100, s.feasible_optimal_rate * 100, s.unsat_verified_core_rate * 100, (1 - s.hallucination_rate_on_unsat) * 100],
+    });
+  }
+  if (m.app_2stage) {
+    const s = m.app_2stage.summary;
+    series.push({
+      label: "2-Stage App Pipeline (NL → Spec → CP-SAT/Z3)",
+      color: "#34d399",
+      values: [s.overall_accuracy * 100, s.feasible_optimal_rate * 100, s.unsat_verified_core_rate * 100, (1 - s.hallucination_rate_on_unsat) * 100],
+    });
+  }
+  renderLegend("legend-messy", series);
+  drawGroupedBars("chart-messy", ["Overall Acc (30)", "Feasible Optimal (15)", "Verified UNSAT Core", "Non-Hallucination (UNSAT)"], series, 100);
+}
+
 renderKPIs();
 runScenario("optimal");
 renderOverallChart();
 setTierMetric("pass_at_1");
 renderOODChart();
 renderFrontierChart();
+renderMessyChart();
 renderTrainingCurve();
 </script>
 </body>

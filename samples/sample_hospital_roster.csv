@@ -1,0 +1,8 @@
+task_id,task_name,hours,conflicts_with,blocked_workers,Maya:12,Devon:10,Priya:12,Carlos:10
+T0,ER Triage Morning,4,T2,Devon,220,260,240,250
+T1,ICU Ventilator Watch,6,T5,Carlos,390,420,360,450
+T2,Trauma Bay Standby,4,T0;T6,,280,240,310,260
+T3,Pediatrics Intake,4,T4,,250,210,230,220
+T4,Discharge & Pharmacy,4,T3,,200,230,190,210
+T5,Post-Op Recovery,6,T1,,350,380,370,330
+T6,Night Handoff Lead,4,T2,Maya,260,250,270,240

@@ -371,69 +371,241 @@ def _export_schedule_csv(spec: Dict[str, Any], assignments: Dict[str, str]) -> s
     return out_path
 
 
-def run_real_world_scheduler(
-    nl_text: str,
-    model_name: str,
-) -> Tuple[str, str, List[List[Any]], Optional[str], str, str]:
-    """End-to-end Plain-English -> LLM Constraint Extraction -> Sandboxed CP-SAT/Z3 -> Verified Roster."""
-    t0 = time.perf_counter()
-    if not nl_text or not nl_text.strip():
-        return "❌ Please enter a scheduling request.", "", [], None, "", ""
+def compute_counterfactual_fixes(spec: Dict[str, Any]) -> Tuple[List[Dict[str, Any]], Optional[Dict[str, Any]]]:
+    """Compute exact dollar-priced minimal relaxations (counterfactual fixes) for an UNSAT spec.
 
-    try:
-        api_key = load_api_key()
-    except Exception as exc:
-        return f"❌ API key error: {exc}", "", [], None, "", ""
+    Uses OR-Tools CP-SAT soft-constraint optimization across 4 real-world levers:
+      1. Stagger minimum overlapping task pair(s)
+      2. Add minimum overtime hours to existing staff
+      3. Override minimum PTO / certification block(s)
+      4. Call in 1 temporary float worker
+    Returns (ranked_options, best_repaired_solution_dict).
+    """
+    workers = spec["workers"]
+    tasks = spec["tasks"]
+    costs = spec["costs"]
+    conflicts = spec.get("conflicts", [])
+    unavailable = spec.get("unavailable", [])
+    wids = [w["id"] for w in workers]
+    tids = [t["id"] for t in tasks]
+    w_names = {w["id"]: w.get("name", w["id"]) for w in workers}
+    t_names = {t["id"]: t.get("name", t["id"]) for t in tasks}
+    loads = {t["id"]: int(t["load"]) for t in tasks}
 
-    # Step 1: Parse plain English into structured problem_spec via Gemini
-    try:
-        raw_json_txt, _, _ = call_gemini(
-            api_key=api_key,
-            model_name=model_name,
-            system_prompt=NL_EXTRACT_SYSTEM,
-            messages=[{"role": "user", "content": nl_text}],
-            temperature=0.0,
-            max_output_tokens=2048,
+    options: List[Dict[str, Any]] = []
+    BIG_M = 100_000
+
+    # 1. Minimal overlap relaxation (stagger shift/task timing)
+    if conflicts:
+        m = cp_model.CpModel()
+        x = {(t, w): m.NewBoolVar(f"x_{t}_{w}") for t in tids for w in wids}
+        for t, w in unavailable:
+            if (t, w) in x:
+                m.Add(x[(t, w)] == 0)
+        for t in tids:
+            m.Add(sum(x[(t, w)] for w in wids) == 1)
+        for w in workers:
+            m.Add(sum(loads[t] * x[(t, w["id"])] for t in tids) <= int(w["capacity"]))
+        relax = []
+        for idx, (a, b) in enumerate(conflicts):
+            r = m.NewBoolVar(f"rel_c_{idx}")
+            relax.append((r, a, b))
+            for w in wids:
+                if (a, w) in x and (b, w) in x:
+                    m.Add(x[(a, w)] + x[(b, w)] <= 1 + r)
+        cost_expr = sum(int(costs[t][w]) * x[(t, w)] for t in tids for w in wids)
+        m.Minimize(BIG_M * sum(r for r, _, _ in relax) + cost_expr)
+        s = cp_model.CpSolver()
+        s.parameters.max_time_in_seconds = 1.0
+        if s.Solve(m) == cp_model.OPTIMAL:
+            dropped = [(a, b) for r, a, b in relax if s.Value(r) == 1]
+            assign = {t: next(w for w in wids if s.Value(x[(t, w)]) == 1) for t in tids}
+            total_cost = sum(int(costs[t][assign[t]]) for t in tids)
+            desc_pairs = ", ".join(f"`{t_names[a]}` ↔ `{t_names[b]}`" for a, b in dropped)
+            options.append(
+                {
+                    "lever": "Stagger Overlap",
+                    "changes": len(dropped),
+                    "description": f"Reschedule {len(dropped)} overlap(s): {desc_pairs}",
+                    "total_cost": total_cost,
+                    "spec": spec,
+                    "assignments": assign,
+                }
+            )
+
+    # 2. Minimal overtime hours
+    m = cp_model.CpModel()
+    x = {(t, w): m.NewBoolVar(f"x_{t}_{w}") for t in tids for w in wids}
+    for t, w in unavailable:
+        if (t, w) in x:
+            m.Add(x[(t, w)] == 0)
+    for t in tids:
+        m.Add(sum(x[(t, w)] for w in wids) == 1)
+    ot = {}
+    for w in workers:
+        wid = w["id"]
+        ot[wid] = m.NewIntVar(0, 24, f"ot_{wid}")
+        m.Add(sum(loads[t] * x[(t, wid)] for t in tids) <= int(w["capacity"]) + ot[wid])
+    for a, b in conflicts:
+        for w in wids:
+            if (a, w) in x and (b, w) in x:
+                m.Add(x[(a, w)] + x[(b, w)] <= 1)
+    cost_expr = sum(int(costs[t][w]) * x[(t, w)] for t in tids for w in wids)
+    m.Minimize(BIG_M * sum(ot.values()) + cost_expr)
+    s = cp_model.CpSolver()
+    s.parameters.max_time_in_seconds = 1.0
+    if s.Solve(m) == cp_model.OPTIMAL:
+        added = [(wid, int(s.Value(ot[wid]))) for wid in wids if s.Value(ot[wid]) > 0]
+        if added:
+            assign = {t: next(w for w in wids if s.Value(x[(t, w)]) == 1) for t in tids}
+            total_cost = sum(int(costs[t][assign[t]]) for t in tids)
+            new_spec = json.loads(json.dumps(spec))
+            ot_map = dict(added)
+            for w in new_spec["workers"]:
+                w["capacity"] = int(w["capacity"]) + ot_map.get(w["id"], 0)
+            ot_str = ", ".join(f"+{hrs}h on `{w_names[wid]}`" for wid, hrs in added)
+            options.append(
+                {
+                    "lever": "Add Overtime",
+                    "changes": sum(h for _, h in added),
+                    "description": f"Approve {sum(h for _, h in added)}h overtime ({ot_str})",
+                    "total_cost": total_cost,
+                    "spec": new_spec,
+                    "assignments": assign,
+                }
+            )
+
+    # 3. Minimal PTO / certification override
+    if unavailable:
+        m = cp_model.CpModel()
+        x = {(t, w): m.NewBoolVar(f"x_{t}_{w}") for t in tids for w in wids}
+        overrides = []
+        for idx, (t, w) in enumerate(unavailable):
+            if (t, w) in x:
+                ov = m.NewBoolVar(f"ov_{idx}")
+                overrides.append((ov, t, w))
+                m.Add(x[(t, w)] <= ov)
+        for t in tids:
+            m.Add(sum(x[(t, w)] for w in wids) == 1)
+        for w in workers:
+            m.Add(sum(loads[t] * x[(t, w["id"])] for t in tids) <= int(w["capacity"]))
+        for a, b in conflicts:
+            for w in wids:
+                if (a, w) in x and (b, w) in x:
+                    m.Add(x[(a, w)] + x[(b, w)] <= 1)
+        cost_expr = sum(int(costs[t][w]) * x[(t, w)] for t in tids for w in wids)
+        m.Minimize(BIG_M * sum(ov for ov, _, _ in overrides) + cost_expr)
+        s = cp_model.CpSolver()
+        s.parameters.max_time_in_seconds = 1.0
+        if s.Solve(m) == cp_model.OPTIMAL:
+            used_ov = [(t, w) for ov, t, w in overrides if s.Value(ov) == 1]
+            assign = {t: next(w for w in wids if s.Value(x[(t, w)]) == 1) for t in tids}
+            total_cost = sum(int(costs[t][assign[t]]) for t in tids)
+            ov_str = ", ".join(f"`{w_names[w]}` → `{t_names[t]}`" for t, w in used_ov)
+            options.append(
+                {
+                    "lever": "Relax Restriction",
+                    "changes": len(used_ov),
+                    "description": f"Override {len(used_ov)} block(s): {ov_str}",
+                    "total_cost": total_cost,
+                    "spec": spec,
+                    "assignments": assign,
+                }
+            )
+
+    # 4. Call in 1 Float Worker
+    float_spec = json.loads(json.dumps(spec))
+    float_id = f"W{len(workers)}"
+    float_cap = max(8, max(loads.values()) * 2)
+    float_spec["workers"].append({"id": float_id, "name": "Float Staff (Temp)", "capacity": float_cap})
+    for t in tids:
+        vals = [int(v) for v in costs[t].values()]
+        med_cost = sorted(vals)[len(vals) // 2] if vals else 150
+        float_spec["costs"][t][float_id] = int(round(med_cost * 1.15))
+    gt_float = _solve_cpsat_ground_truth(float_spec)
+    if gt_float is not None:
+        f_cost, f_assign = gt_float
+        options.append(
+            {
+                "lever": "Call Float Staff",
+                "changes": 1,
+                "description": f"Add 1 temporary Float Staff ({float_cap}h capacity, 1.15× shift rate)",
+                "total_cost": f_cost,
+                "spec": float_spec,
+                "assignments": f_assign,
+            }
         )
-        cleaned = re.sub(r"```(?:json)?", "", raw_json_txt).replace("```", "").strip()
-        spec = extract_json_from_stdout(cleaned)
-        if not spec or "workers" not in spec or "tasks" not in spec or "costs" not in spec:
-            return f"❌ Could not parse scheduling constraints from text.\n\nRaw LLM output:\n```\n{raw_json_txt[:500]}\n```", "", [], None, "", ""
-    except Exception as exc:
-        return f"❌ LLM extraction error: {exc}", "", [], None, "", ""
 
-    # Step 2: Check exact feasibility & optimal_cost via ground-truth CP-SAT
+    options.sort(key=lambda o: (o["total_cost"], o["changes"]))
+    best = options[0] if options else None
+    return options, best
+
+
+def _format_counterfactual_markdown(options: List[Dict[str, Any]]) -> str:
+    if not options:
+        return "\n*No single-lever relaxation made this schedule feasible.*"
+    lines = [
+        "\n### 💡 Exact Dollar-Priced Cheapest Fixes (CP-SAT Counterfactual Relaxation)",
+        "| Rank | Remediation Lever | Exact Change Required | Resulting Optimal Cost |",
+        "|---:|---|---|---:|",
+    ]
+    for i, opt in enumerate(options, 1):
+        star = " ⭐ Cheapest" if i == 1 else ""
+        lines.append(
+            f"| {i} | **{opt['lever']}**{star} | {opt['description']} | **`${opt['total_cost']:,}`** |"
+        )
+    lines.append(
+        "\n*The visual board, roster table, and CSV download below preview **Option 1 (Cheapest Fix)**.*"
+    )
+    return "\n".join(lines)
+
+
+def _solve_and_render_spec(
+    spec: Dict[str, Any],
+    source_label: str,
+    t0: float,
+) -> Tuple[str, str, List[List[Any]], Optional[str], str, str]:
+    """Shared verifier/solver/counterfactual pipeline for Plain-English and CSV inputs."""
     gt = _solve_cpsat_ground_truth(spec)
     if gt is None:
-        # Step 2b: Proven UNSAT! Run AST-tracked Z3 inside sandbox + named UNSAT core proof
         z3_code = make_z3_unsat_code(spec)
         sres = verify_completion(z3_code, timeout=1.5, enable_unsat_tracking=True)
         named_proof = solve_z3_with_named_unsat_core(spec)
         plain_english_proof = _translate_unsat_core_to_english(spec, named_proof["unsat_core"])
+        cf_options, best_cf = compute_counterfactual_fixes(spec)
+        cf_md = _format_counterfactual_markdown(cf_options)
         elapsed = time.perf_counter() - t0
         status = (
-            f"{plain_english_proof}\n\n"
-            f"*(Parsed by `{model_name}` + proved UNSAT by Z3 inside AST sandbox in `{elapsed:.2f}s`)*"
+            f"{plain_english_proof}\n{cf_md}\n\n"
+            f"*({source_label} → proved UNSAT by Z3 + counterfactual fixes computed in `{elapsed:.2f}s`)*"
         )
-        return (
-            status,
-            render_schedule_html(spec, None),
-            [],
-            None,
-            sres.rewritten_code or z3_code,
-            json.dumps(spec, indent=2),
-        )
+        if best_cf is not None:
+            cf_spec = best_cf["spec"]
+            cf_assign = best_cf["assignments"]
+            w_names = {w["id"]: w.get("name", w["id"]) for w in cf_spec["workers"]}
+            t_names = {t["id"]: t.get("name", t["id"]) for t in cf_spec["tasks"]}
+            t_loads = {t["id"]: int(t["load"]) for t in cf_spec["tasks"]}
+            rows = [
+                [
+                    t_names[t["id"]],
+                    f"{t_loads[t['id']]} hrs",
+                    f"{w_names.get(cf_assign[t['id']], cf_assign[t['id']])} ({cf_assign[t['id']]})",
+                    f"${int(cf_spec['costs'][t['id']][cf_assign[t['id']]]):,}",
+                ]
+                for t in cf_spec["tasks"]
+            ]
+            csv_path = _export_schedule_csv(cf_spec, cf_assign)
+            return status, render_schedule_html(cf_spec, cf_assign), rows, csv_path, sres.rewritten_code or z3_code, json.dumps(spec, indent=2)
+        return status, render_schedule_html(spec, None), [], None, sres.rewritten_code or z3_code, json.dumps(spec, indent=2)
 
     opt_cost, _ = gt
     spec["optimal_cost"] = opt_cost
 
-    # Step 3: Execute formal CP-SAT script inside AST-whitelisted 1.5s sandbox
     solver_code = make_cpsat_solution_code(spec)
     sres = verify_completion(solver_code, timeout=1.5, enable_unsat_tracking=False)
     if not sres.success or sres.parsed_json is None:
         return f"❌ Sandbox execution error: {sres.error}", "", [], None, solver_code, json.dumps(spec, indent=2)
 
-    # Step 4: Independently validate schedule against ground-truth constraints & optimal cost
     val = validate_schedule(sres.parsed_json, spec)
     elapsed = time.perf_counter() - t0
     assignments = sres.parsed_json["assignments"]
@@ -456,7 +628,7 @@ def run_real_world_scheduler(
         f"### ✅ Verified Globally Optimal Roster — Total Cost: **`${val.actual_cost:,}`**\n"
         f"- **Independent Ground-Truth Checks:** Coverage ✅ · Capacities ✅ · Zero Overlaps ✅ · "
         f"Restrictions ✅ · Proven Minimum Cost (`${val.actual_cost:,} == ${val.optimal_cost:,}`) ✅\n"
-        f"- **Pipeline:** `{model_name}` constraint extraction → AST-whitelisted CP-SAT sandbox (`{sres.execution_time_s:.2f}s`) → "
+        f"- **Pipeline:** {source_label} → AST-whitelisted CP-SAT sandbox (`{sres.execution_time_s:.2f}s`) → "
         f"ground-truth verification (total `{elapsed:.2f}s`)."
     )
     return (
@@ -467,6 +639,121 @@ def run_real_world_scheduler(
         solver_code,
         json.dumps(spec, indent=2),
     )
+
+
+def parse_roster_csv(csv_path: str) -> Dict[str, Any]:
+    """Parse a single unified roster CSV into a formal scheduling spec.
+
+    Expected columns:
+      task_id, task_name, hours, conflicts_with, blocked_workers, <Name:MaxHrs>, ...
+    """
+    with open(csv_path, "r", encoding="utf-8-sig") as f:
+        reader = csv.DictReader(f)
+        if not reader.fieldnames:
+            raise ValueError("CSV file has no header row.")
+        fixed_cols = {"task_id", "task_name", "hours", "conflicts_with", "blocked_workers"}
+        worker_cols = [c for c in reader.fieldnames if c not in fixed_cols and c.strip()]
+        if not worker_cols:
+            raise ValueError("No worker columns found (expected columns like `Maya:12`).")
+
+        workers: List[Dict[str, Any]] = []
+        name_to_wid: Dict[str, str] = {}
+        col_to_wid: Dict[str, str] = {}
+        for i, col in enumerate(worker_cols):
+            wid = f"W{i}"
+            if ":" in col:
+                wname, cap_str = col.rsplit(":", 1)
+                cap = int(float(cap_str.strip()))
+            else:
+                wname, cap = col.strip(), 12
+            wname = wname.strip()
+            workers.append({"id": wid, "name": wname, "capacity": cap})
+            name_to_wid[wname.lower()] = wid
+            name_to_wid[wid.lower()] = wid
+            col_to_wid[col] = wid
+
+        tasks: List[Dict[str, Any]] = []
+        costs: Dict[str, Dict[str, int]] = {}
+        conflict_set = set()
+        unavail_set = set()
+
+        for row_idx, row in enumerate(reader):
+            tid = (row.get("task_id") or f"T{row_idx}").strip()
+            tname = (row.get("task_name") or tid).strip()
+            hrs = int(float((row.get("hours") or "1").strip()))
+            tasks.append({"id": tid, "name": tname, "load": hrs})
+            costs[tid] = {}
+            for col, wid in col_to_wid.items():
+                raw_c = (row.get(col) or "100").strip().replace("$", "").replace(",", "")
+                costs[tid][wid] = int(float(raw_c))
+
+            raw_conf = (row.get("conflicts_with") or "").strip()
+            if raw_conf:
+                for other in re.split(r"[;,|]", raw_conf):
+                    other = other.strip()
+                    if other and other != tid:
+                        pair = tuple(sorted([tid, other]))
+                        conflict_set.add(pair)
+
+            raw_blk = (row.get("blocked_workers") or "").strip()
+            if raw_blk:
+                for blk in re.split(r"[;,|]", raw_blk):
+                    key = blk.strip().lower()
+                    if key in name_to_wid:
+                        unavail_set.add((tid, name_to_wid[key]))
+
+    return {
+        "workers": workers,
+        "tasks": tasks,
+        "costs": costs,
+        "conflicts": sorted([list(p) for p in conflict_set]),
+        "unavailable": sorted([list(p) for p in unavail_set]),
+    }
+
+
+def run_csv_scheduler(csv_file: Any) -> Tuple[str, str, List[List[Any]], Optional[str], str, str]:
+    t0 = time.perf_counter()
+    if csv_file is None:
+        return "❌ Please upload a CSV roster (or click Load Sample Hospital CSV).", "", [], None, "", ""
+    path = csv_file if isinstance(csv_file, str) else getattr(csv_file, "name", str(csv_file))
+    try:
+        spec = parse_roster_csv(path)
+    except Exception as exc:
+        return f"❌ CSV parse error: {exc}", "", [], None, "", ""
+    return _solve_and_render_spec(spec, source_label="CSV spreadsheet parser", t0=t0)
+
+
+def run_real_world_scheduler(
+    nl_text: str,
+    model_name: str,
+) -> Tuple[str, str, List[List[Any]], Optional[str], str, str]:
+    """End-to-end Plain-English -> LLM Constraint Extraction -> Sandboxed CP-SAT/Z3 -> Verified Roster."""
+    t0 = time.perf_counter()
+    if not nl_text or not nl_text.strip():
+        return "❌ Please enter a scheduling request.", "", [], None, "", ""
+
+    try:
+        api_key = load_api_key()
+    except Exception as exc:
+        return f"❌ API key error: {exc}", "", [], None, "", ""
+
+    try:
+        raw_json_txt, _, _ = call_gemini(
+            api_key=api_key,
+            model_name=model_name,
+            system_prompt=NL_EXTRACT_SYSTEM,
+            messages=[{"role": "user", "content": nl_text}],
+            temperature=0.0,
+            max_output_tokens=2048,
+        )
+        cleaned = re.sub(r"```(?:json)?", "", raw_json_txt).replace("```", "").strip()
+        spec = extract_json_from_stdout(cleaned)
+        if not spec or "workers" not in spec or "tasks" not in spec or "costs" not in spec:
+            return f"❌ Could not parse scheduling constraints from text.\n\nRaw LLM output:\n```\n{raw_json_txt[:500]}\n```", "", [], None, "", ""
+    except Exception as exc:
+        return f"❌ LLM extraction error: {exc}", "", [], None, "", ""
+
+    return _solve_and_render_spec(spec, source_label=f"`{model_name}` NL extraction", t0=t0)
 
 
 # ----------------- Tab 2: Verifier & Anti-Reward-Hacking Lab -----------------
@@ -650,6 +937,41 @@ def build_ui() -> Any:
                     fn=run_real_world_scheduler,
                     inputs=[nl_input, rw_model],
                     outputs=[rw_status, rw_board, rw_table, rw_csv, rw_code, rw_spec],
+                )
+
+            with gr.Tab("📊 CSV Spreadsheet Scheduler"):
+                gr.Markdown(
+                    "Upload a spreadsheet CSV (`task_id,task_name,hours,conflicts_with,blocked_workers,<WorkerName:MaxHrs>,...`) "
+                    "to compute a **verified minimum-cost schedule** (or **Z3 UNSAT conflict proof + cheapest fixes**) and export the result back to CSV."
+                )
+                sample_csv_path = str(ROOT / "samples" / "sample_hospital_roster.csv")
+                with gr.Row():
+                    csv_upload = gr.File(
+                        value=sample_csv_path if os.path.exists(sample_csv_path) else None,
+                        file_types=[".csv"],
+                        label="Drag & Drop Roster CSV (preloaded with Sample Hospital Roster)",
+                    )
+                    csv_btn = gr.Button("🚀 Solve & Verify CSV", variant="primary")
+                csv_status = gr.Markdown()
+                with gr.Row():
+                    with gr.Column(scale=1):
+                        gr.Markdown("#### Visual Team Load & Cost Board")
+                        csv_board = gr.HTML()
+                    with gr.Column(scale=1):
+                        csv_table = gr.Dataframe(
+                            headers=["Task / Shift", "Duration", "Assigned Person", "Cost"],
+                            label="Verified Assignment Roster",
+                            interactive=False,
+                        )
+                        csv_out = gr.File(label="Export Verified Roster (CSV)")
+                with gr.Accordion("🔍 Under the Hood: Executed Solver Code & Parsed Spec", open=False):
+                    with gr.Row():
+                        csv_code = gr.Code(language="python", label="Executed CP-SAT / Z3 Code", lines=14)
+                        csv_spec = gr.Code(language="json", label="Parsed Constraint Spec", lines=14)
+                csv_btn.click(
+                    fn=run_csv_scheduler,
+                    inputs=[csv_upload],
+                    outputs=[csv_status, csv_board, csv_table, csv_out, csv_code, csv_spec],
                 )
 
             with gr.Tab("🛡️ RL Verifier & Anti-Reward-Hacking Lab"):
