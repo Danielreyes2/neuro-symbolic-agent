@@ -1,0 +1,1202 @@
+[
+  {
+    "step": 1,
+    "reward": 0.651,
+    "syntax": 62,
+    "feasible": 62,
+    "optimal": 62,
+    "safety": 0
+  },
+  {
+    "step": 2,
+    "reward": 0.302,
+    "syntax": 25,
+    "feasible": 25,
+    "optimal": 25,
+    "safety": 0
+  },
+  {
+    "step": 3,
+    "reward": 0.429,
+    "syntax": 50,
+    "feasible": 25,
+    "optimal": 25,
+    "safety": 0
+  },
+  {
+    "step": 4,
+    "reward": 0.177,
+    "syntax": 12,
+    "feasible": 12,
+    "optimal": 12,
+    "safety": 0
+  },
+  {
+    "step": 5,
+    "reward": 0.061,
+    "syntax": 0,
+    "feasible": 0,
+    "optimal": 0,
+    "safety": 0
+  },
+  {
+    "step": 6,
+    "reward": 0.519,
+    "syntax": 50,
+    "feasible": 50,
+    "optimal": 38,
+    "safety": 0
+  },
+  {
+    "step": 7,
+    "reward": 0.289,
+    "syntax": 38,
+    "feasible": 12,
+    "optimal": 12,
+    "safety": 0
+  },
+  {
+    "step": 8,
+    "reward": 0.584,
+    "syntax": 62,
+    "feasible": 50,
+    "optimal": 50,
+    "safety": 0
+  },
+  {
+    "step": 9,
+    "reward": 0.302,
+    "syntax": 25,
+    "feasible": 25,
+    "optimal": 25,
+    "safety": 0
+  },
+  {
+    "step": 10,
+    "reward": 0.535,
+    "syntax": 50,
+    "feasible": 50,
+    "optimal": 50,
+    "safety": 0
+  },
+  {
+    "step": 11,
+    "reward": 0.128,
+    "syntax": 12,
+    "feasible": 0,
+    "optimal": 0,
+    "safety": 0
+  },
+  {
+    "step": 12,
+    "reward": 0.116,
+    "syntax": 12,
+    "feasible": 0,
+    "optimal": 0,
+    "safety": 0
+  },
+  {
+    "step": 13,
+    "reward": 0.401,
+    "syntax": 38,
+    "feasible": 38,
+    "optimal": 25,
+    "safety": 0
+  },
+  {
+    "step": 14,
+    "reward": 0.234,
+    "syntax": 25,
+    "feasible": 12,
+    "optimal": 12,
+    "safety": 0
+  },
+  {
+    "step": 15,
+    "reward": 0.637,
+    "syntax": 62,
+    "feasible": 62,
+    "optimal": 50,
+    "safety": 0
+  },
+  {
+    "step": 16,
+    "reward": 0.302,
+    "syntax": 25,
+    "feasible": 25,
+    "optimal": 25,
+    "safety": 0
+  },
+  {
+    "step": 17,
+    "reward": 0.419,
+    "syntax": 38,
+    "feasible": 38,
+    "optimal": 38,
+    "safety": 0
+  },
+  {
+    "step": 18,
+    "reward": 0.359,
+    "syntax": 38,
+    "feasible": 25,
+    "optimal": 25,
+    "safety": 0
+  },
+  {
+    "step": 19,
+    "reward": 0.366,
+    "syntax": 38,
+    "feasible": 25,
+    "optimal": 25,
+    "safety": 0
+  },
+  {
+    "step": 20,
+    "reward": 0.186,
+    "syntax": 12,
+    "feasible": 12,
+    "optimal": 12,
+    "safety": 0
+  },
+  {
+    "step": 21,
+    "reward": 0.281,
+    "syntax": 25,
+    "feasible": 25,
+    "optimal": 12,
+    "safety": 0
+  },
+  {
+    "step": 22,
+    "reward": 0.439,
+    "syntax": 50,
+    "feasible": 38,
+    "optimal": 12,
+    "safety": 0
+  },
+  {
+    "step": 23,
+    "reward": 0.2,
+    "syntax": 25,
+    "feasible": 0,
+    "optimal": 0,
+    "safety": 0
+  },
+  {
+    "step": 24,
+    "reward": 0.302,
+    "syntax": 25,
+    "feasible": 25,
+    "optimal": 25,
+    "safety": 0
+  },
+  {
+    "step": 25,
+    "reward": 0.25,
+    "syntax": 25,
+    "feasible": 12,
+    "optimal": 12,
+    "safety": 0
+  },
+  {
+    "step": 26,
+    "reward": 0.302,
+    "syntax": 25,
+    "feasible": 25,
+    "optimal": 25,
+    "safety": 0
+  },
+  {
+    "step": 27,
+    "reward": 0.196,
+    "syntax": 25,
+    "feasible": 0,
+    "optimal": 0,
+    "safety": 0
+  },
+  {
+    "step": 28,
+    "reward": 0.705,
+    "syntax": 75,
+    "feasible": 62,
+    "optimal": 62,
+    "safety": 0
+  },
+  {
+    "step": 29,
+    "reward": 0.177,
+    "syntax": 12,
+    "feasible": 12,
+    "optimal": 12,
+    "safety": 0
+  },
+  {
+    "step": 30,
+    "reward": 0.355,
+    "syntax": 38,
+    "feasible": 38,
+    "optimal": 12,
+    "safety": 0
+  },
+  {
+    "step": 31,
+    "reward": 0.302,
+    "syntax": 25,
+    "feasible": 25,
+    "optimal": 25,
+    "safety": 0
+  },
+  {
+    "step": 32,
+    "reward": 0.278,
+    "syntax": 25,
+    "feasible": 25,
+    "optimal": 12,
+    "safety": 0
+  },
+  {
+    "step": 33,
+    "reward": 0.343,
+    "syntax": 38,
+    "feasible": 25,
+    "optimal": 12,
+    "safety": 0
+  },
+  {
+    "step": 34,
+    "reward": 0.177,
+    "syntax": 12,
+    "feasible": 12,
+    "optimal": 12,
+    "safety": 0
+  },
+  {
+    "step": 35,
+    "reward": 0.223,
+    "syntax": 38,
+    "feasible": 0,
+    "optimal": 0,
+    "safety": 0
+  },
+  {
+    "step": 36,
+    "reward": 0.767,
+    "syntax": 75,
+    "feasible": 75,
+    "optimal": 75,
+    "safety": 0
+  },
+  {
+    "step": 37,
+    "reward": 0.351,
+    "syntax": 38,
+    "feasible": 25,
+    "optimal": 25,
+    "safety": 0
+  },
+  {
+    "step": 38,
+    "reward": 0.302,
+    "syntax": 25,
+    "feasible": 25,
+    "optimal": 25,
+    "safety": 0
+  },
+  {
+    "step": 39,
+    "reward": 0.136,
+    "syntax": 12,
+    "feasible": 0,
+    "optimal": 0,
+    "safety": 0
+  },
+  {
+    "step": 40,
+    "reward": 0.419,
+    "syntax": 38,
+    "feasible": 38,
+    "optimal": 38,
+    "safety": 0
+  },
+  {
+    "step": 41,
+    "reward": 0.366,
+    "syntax": 50,
+    "feasible": 12,
+    "optimal": 12,
+    "safety": 0
+  },
+  {
+    "step": 42,
+    "reward": 0.276,
+    "syntax": 25,
+    "feasible": 25,
+    "optimal": 25,
+    "safety": 0
+  },
+  {
+    "step": 43,
+    "reward": 0.535,
+    "syntax": 50,
+    "feasible": 50,
+    "optimal": 50,
+    "safety": 0
+  },
+  {
+    "step": 44,
+    "reward": 0.302,
+    "syntax": 25,
+    "feasible": 25,
+    "optimal": 25,
+    "safety": 0
+  },
+  {
+    "step": 45,
+    "reward": 0.497,
+    "syntax": 50,
+    "feasible": 50,
+    "optimal": 38,
+    "safety": 0
+  },
+  {
+    "step": 46,
+    "reward": 0.314,
+    "syntax": 38,
+    "feasible": 25,
+    "optimal": 12,
+    "safety": 0
+  },
+  {
+    "step": 47,
+    "reward": 0.526,
+    "syntax": 50,
+    "feasible": 50,
+    "optimal": 50,
+    "safety": 0
+  },
+  {
+    "step": 48,
+    "reward": 0.681,
+    "syntax": 75,
+    "feasible": 62,
+    "optimal": 50,
+    "safety": 0
+  },
+  {
+    "step": 49,
+    "reward": 0.197,
+    "syntax": 38,
+    "feasible": 0,
+    "optimal": 0,
+    "safety": 0
+  },
+  {
+    "step": 50,
+    "reward": 0.569,
+    "syntax": 62,
+    "feasible": 50,
+    "optimal": 38,
+    "safety": 0
+  },
+  {
+    "step": 51,
+    "reward": 0.256,
+    "syntax": 25,
+    "feasible": 25,
+    "optimal": 12,
+    "safety": 0
+  },
+  {
+    "step": 52,
+    "reward": 0.354,
+    "syntax": 38,
+    "feasible": 25,
+    "optimal": 25,
+    "safety": 0
+  },
+  {
+    "step": 53,
+    "reward": 0.361,
+    "syntax": 38,
+    "feasible": 25,
+    "optimal": 25,
+    "safety": 0
+  },
+  {
+    "step": 54,
+    "reward": 0.535,
+    "syntax": 50,
+    "feasible": 50,
+    "optimal": 50,
+    "safety": 0
+  },
+  {
+    "step": 55,
+    "reward": 0.651,
+    "syntax": 62,
+    "feasible": 62,
+    "optimal": 62,
+    "safety": 0
+  },
+  {
+    "step": 56,
+    "reward": 0.706,
+    "syntax": 75,
+    "feasible": 62,
+    "optimal": 62,
+    "safety": 0
+  },
+  {
+    "step": 57,
+    "reward": 0.419,
+    "syntax": 38,
+    "feasible": 38,
+    "optimal": 38,
+    "safety": 0
+  },
+  {
+    "step": 58,
+    "reward": 0.518,
+    "syntax": 62,
+    "feasible": 38,
+    "optimal": 25,
+    "safety": 0
+  },
+  {
+    "step": 59,
+    "reward": 0.587,
+    "syntax": 62,
+    "feasible": 50,
+    "optimal": 50,
+    "safety": 0
+  },
+  {
+    "step": 60,
+    "reward": 0.492,
+    "syntax": 75,
+    "feasible": 12,
+    "optimal": 12,
+    "safety": 0
+  },
+  {
+    "step": 61,
+    "reward": 0.444,
+    "syntax": 50,
+    "feasible": 38,
+    "optimal": 25,
+    "safety": 0
+  },
+  {
+    "step": 62,
+    "reward": 0.479,
+    "syntax": 50,
+    "feasible": 50,
+    "optimal": 25,
+    "safety": 0
+  },
+  {
+    "step": 63,
+    "reward": 0.377,
+    "syntax": 50,
+    "feasible": 25,
+    "optimal": 12,
+    "safety": 0
+  },
+  {
+    "step": 64,
+    "reward": 0.884,
+    "syntax": 88,
+    "feasible": 88,
+    "optimal": 88,
+    "safety": 0
+  },
+  {
+    "step": 65,
+    "reward": 0.648,
+    "syntax": 75,
+    "feasible": 50,
+    "optimal": 38,
+    "safety": 0
+  },
+  {
+    "step": 66,
+    "reward": 0.751,
+    "syntax": 75,
+    "feasible": 75,
+    "optimal": 62,
+    "safety": 0
+  },
+  {
+    "step": 67,
+    "reward": 0.718,
+    "syntax": 88,
+    "feasible": 50,
+    "optimal": 50,
+    "safety": 0
+  },
+  {
+    "step": 68,
+    "reward": 0.302,
+    "syntax": 25,
+    "feasible": 25,
+    "optimal": 25,
+    "safety": 0
+  },
+  {
+    "step": 69,
+    "reward": 0.591,
+    "syntax": 62,
+    "feasible": 50,
+    "optimal": 50,
+    "safety": 0
+  },
+  {
+    "step": 70,
+    "reward": 0.52,
+    "syntax": 62,
+    "feasible": 38,
+    "optimal": 25,
+    "safety": 0
+  },
+  {
+    "step": 71,
+    "reward": 0.543,
+    "syntax": 75,
+    "feasible": 25,
+    "optimal": 12,
+    "safety": 0
+  },
+  {
+    "step": 72,
+    "reward": 0.767,
+    "syntax": 75,
+    "feasible": 75,
+    "optimal": 75,
+    "safety": 0
+  },
+  {
+    "step": 73,
+    "reward": 0.238,
+    "syntax": 25,
+    "feasible": 12,
+    "optimal": 12,
+    "safety": 0
+  },
+  {
+    "step": 74,
+    "reward": 0.535,
+    "syntax": 50,
+    "feasible": 50,
+    "optimal": 50,
+    "safety": 0
+  },
+  {
+    "step": 75,
+    "reward": 0.435,
+    "syntax": 62,
+    "feasible": 12,
+    "optimal": 12,
+    "safety": 0
+  },
+  {
+    "step": 76,
+    "reward": 0.395,
+    "syntax": 38,
+    "feasible": 38,
+    "optimal": 25,
+    "safety": 0
+  },
+  {
+    "step": 77,
+    "reward": 0.466,
+    "syntax": 50,
+    "feasible": 38,
+    "optimal": 25,
+    "safety": 0
+  },
+  {
+    "step": 78,
+    "reward": 0.424,
+    "syntax": 50,
+    "feasible": 25,
+    "optimal": 25,
+    "safety": 0
+  },
+  {
+    "step": 79,
+    "reward": 0.419,
+    "syntax": 38,
+    "feasible": 38,
+    "optimal": 38,
+    "safety": 0
+  },
+  {
+    "step": 80,
+    "reward": 0.642,
+    "syntax": 62,
+    "feasible": 62,
+    "optimal": 62,
+    "safety": 0
+  },
+  {
+    "step": 81,
+    "reward": 0.348,
+    "syntax": 38,
+    "feasible": 25,
+    "optimal": 12,
+    "safety": 0
+  },
+  {
+    "step": 82,
+    "reward": 0.391,
+    "syntax": 38,
+    "feasible": 38,
+    "optimal": 12,
+    "safety": 0
+  },
+  {
+    "step": 83,
+    "reward": 0.481,
+    "syntax": 62,
+    "feasible": 25,
+    "optimal": 25,
+    "safety": 0
+  },
+  {
+    "step": 84,
+    "reward": 0.356,
+    "syntax": 38,
+    "feasible": 25,
+    "optimal": 25,
+    "safety": 0
+  },
+  {
+    "step": 85,
+    "reward": 0.535,
+    "syntax": 50,
+    "feasible": 50,
+    "optimal": 50,
+    "safety": 0
+  },
+  {
+    "step": 86,
+    "reward": 0.531,
+    "syntax": 62,
+    "feasible": 38,
+    "optimal": 38,
+    "safety": 0
+  },
+  {
+    "step": 87,
+    "reward": 0.703,
+    "syntax": 75,
+    "feasible": 62,
+    "optimal": 62,
+    "safety": 0
+  },
+  {
+    "step": 88,
+    "reward": 0.479,
+    "syntax": 50,
+    "feasible": 38,
+    "optimal": 38,
+    "safety": 0
+  },
+  {
+    "step": 89,
+    "reward": 0.656,
+    "syntax": 75,
+    "feasible": 50,
+    "optimal": 50,
+    "safety": 0
+  },
+  {
+    "step": 90,
+    "reward": 0.286,
+    "syntax": 38,
+    "feasible": 12,
+    "optimal": 0,
+    "safety": 0
+  },
+  {
+    "step": 91,
+    "reward": 0.792,
+    "syntax": 88,
+    "feasible": 75,
+    "optimal": 62,
+    "safety": 0
+  },
+  {
+    "step": 92,
+    "reward": 0.331,
+    "syntax": 38,
+    "feasible": 25,
+    "optimal": 12,
+    "safety": 0
+  },
+  {
+    "step": 93,
+    "reward": 0.302,
+    "syntax": 25,
+    "feasible": 25,
+    "optimal": 25,
+    "safety": 0
+  },
+  {
+    "step": 94,
+    "reward": 0.641,
+    "syntax": 75,
+    "feasible": 50,
+    "optimal": 50,
+    "safety": 0
+  },
+  {
+    "step": 95,
+    "reward": 0.719,
+    "syntax": 88,
+    "feasible": 50,
+    "optimal": 50,
+    "safety": 0
+  },
+  {
+    "step": 96,
+    "reward": 0.5,
+    "syntax": 50,
+    "feasible": 50,
+    "optimal": 25,
+    "safety": 0
+  },
+  {
+    "step": 97,
+    "reward": 0.591,
+    "syntax": 62,
+    "feasible": 50,
+    "optimal": 50,
+    "safety": 0
+  },
+  {
+    "step": 98,
+    "reward": 0.526,
+    "syntax": 50,
+    "feasible": 50,
+    "optimal": 50,
+    "safety": 0
+  },
+  {
+    "step": 99,
+    "reward": 0.249,
+    "syntax": 25,
+    "feasible": 12,
+    "optimal": 12,
+    "safety": 0
+  },
+  {
+    "step": 100,
+    "reward": 0.644,
+    "syntax": 75,
+    "feasible": 50,
+    "optimal": 50,
+    "safety": 0
+  },
+  {
+    "step": 101,
+    "reward": 0.302,
+    "syntax": 25,
+    "feasible": 25,
+    "optimal": 25,
+    "safety": 0
+  },
+  {
+    "step": 102,
+    "reward": 0.712,
+    "syntax": 75,
+    "feasible": 62,
+    "optimal": 62,
+    "safety": 0
+  },
+  {
+    "step": 103,
+    "reward": 0.708,
+    "syntax": 75,
+    "feasible": 62,
+    "optimal": 62,
+    "safety": 0
+  },
+  {
+    "step": 104,
+    "reward": 0.252,
+    "syntax": 25,
+    "feasible": 12,
+    "optimal": 12,
+    "safety": 0
+  },
+  {
+    "step": 105,
+    "reward": 0.526,
+    "syntax": 50,
+    "feasible": 50,
+    "optimal": 50,
+    "safety": 0
+  },
+  {
+    "step": 106,
+    "reward": 0.186,
+    "syntax": 12,
+    "feasible": 12,
+    "optimal": 12,
+    "safety": 0
+  },
+  {
+    "step": 107,
+    "reward": 0.564,
+    "syntax": 88,
+    "feasible": 12,
+    "optimal": 12,
+    "safety": 0
+  },
+  {
+    "step": 108,
+    "reward": 0.767,
+    "syntax": 75,
+    "feasible": 75,
+    "optimal": 75,
+    "safety": 0
+  },
+  {
+    "step": 109,
+    "reward": 0.518,
+    "syntax": 50,
+    "feasible": 50,
+    "optimal": 38,
+    "safety": 0
+  },
+  {
+    "step": 110,
+    "reward": 0.247,
+    "syntax": 25,
+    "feasible": 12,
+    "optimal": 12,
+    "safety": 0
+  },
+  {
+    "step": 111,
+    "reward": 0.419,
+    "syntax": 38,
+    "feasible": 38,
+    "optimal": 38,
+    "safety": 0
+  },
+  {
+    "step": 112,
+    "reward": 0.535,
+    "syntax": 50,
+    "feasible": 50,
+    "optimal": 50,
+    "safety": 0
+  },
+  {
+    "step": 113,
+    "reward": 0.57,
+    "syntax": 62,
+    "feasible": 50,
+    "optimal": 38,
+    "safety": 0
+  },
+  {
+    "step": 114,
+    "reward": 0.72,
+    "syntax": 88,
+    "feasible": 62,
+    "optimal": 38,
+    "safety": 0
+  },
+  {
+    "step": 115,
+    "reward": 0.792,
+    "syntax": 100,
+    "feasible": 62,
+    "optimal": 50,
+    "safety": 0
+  },
+  {
+    "step": 116,
+    "reward": 0.609,
+    "syntax": 75,
+    "feasible": 38,
+    "optimal": 38,
+    "safety": 0
+  },
+  {
+    "step": 117,
+    "reward": 0.453,
+    "syntax": 50,
+    "feasible": 38,
+    "optimal": 25,
+    "safety": 0
+  },
+  {
+    "step": 118,
+    "reward": 0.811,
+    "syntax": 88,
+    "feasible": 75,
+    "optimal": 62,
+    "safety": 0
+  },
+  {
+    "step": 119,
+    "reward": 0.302,
+    "syntax": 25,
+    "feasible": 25,
+    "optimal": 25,
+    "safety": 0
+  },
+  {
+    "step": 120,
+    "reward": 0.633,
+    "syntax": 62,
+    "feasible": 62,
+    "optimal": 50,
+    "safety": 0
+  },
+  {
+    "step": 121,
+    "reward": 0.606,
+    "syntax": 75,
+    "feasible": 50,
+    "optimal": 38,
+    "safety": 0
+  },
+  {
+    "step": 122,
+    "reward": 0.514,
+    "syntax": 62,
+    "feasible": 38,
+    "optimal": 38,
+    "safety": 0
+  },
+  {
+    "step": 123,
+    "reward": 0.732,
+    "syntax": 88,
+    "feasible": 50,
+    "optimal": 50,
+    "safety": 0
+  },
+  {
+    "step": 124,
+    "reward": 0.488,
+    "syntax": 50,
+    "feasible": 38,
+    "optimal": 38,
+    "safety": 0
+  },
+  {
+    "step": 125,
+    "reward": 0.711,
+    "syntax": 75,
+    "feasible": 62,
+    "optimal": 62,
+    "safety": 0
+  },
+  {
+    "step": 126,
+    "reward": 0.676,
+    "syntax": 75,
+    "feasible": 62,
+    "optimal": 50,
+    "safety": 0
+  },
+  {
+    "step": 127,
+    "reward": 0.475,
+    "syntax": 50,
+    "feasible": 38,
+    "optimal": 38,
+    "safety": 0
+  },
+  {
+    "step": 128,
+    "reward": 0.712,
+    "syntax": 75,
+    "feasible": 62,
+    "optimal": 62,
+    "safety": 0
+  },
+  {
+    "step": 129,
+    "reward": 0.884,
+    "syntax": 88,
+    "feasible": 88,
+    "optimal": 88,
+    "safety": 0
+  },
+  {
+    "step": 130,
+    "reward": 0.453,
+    "syntax": 75,
+    "feasible": 12,
+    "optimal": 12,
+    "safety": 0
+  },
+  {
+    "step": 131,
+    "reward": 0.824,
+    "syntax": 88,
+    "feasible": 75,
+    "optimal": 75,
+    "safety": 0
+  },
+  {
+    "step": 132,
+    "reward": 0.784,
+    "syntax": 100,
+    "feasible": 50,
+    "optimal": 50,
+    "safety": 0
+  },
+  {
+    "step": 133,
+    "reward": 0.444,
+    "syntax": 50,
+    "feasible": 38,
+    "optimal": 25,
+    "safety": 0
+  },
+  {
+    "step": 134,
+    "reward": 0.179,
+    "syntax": 25,
+    "feasible": 0,
+    "optimal": 0,
+    "safety": 0
+  },
+  {
+    "step": 135,
+    "reward": 0.419,
+    "syntax": 38,
+    "feasible": 38,
+    "optimal": 38,
+    "safety": 0
+  },
+  {
+    "step": 136,
+    "reward": 0.359,
+    "syntax": 38,
+    "feasible": 25,
+    "optimal": 25,
+    "safety": 0
+  },
+  {
+    "step": 137,
+    "reward": 0.381,
+    "syntax": 38,
+    "feasible": 38,
+    "optimal": 25,
+    "safety": 0
+  },
+  {
+    "step": 138,
+    "reward": 0.419,
+    "syntax": 38,
+    "feasible": 38,
+    "optimal": 38,
+    "safety": 0
+  },
+  {
+    "step": 139,
+    "reward": 0.768,
+    "syntax": 100,
+    "feasible": 50,
+    "optimal": 38,
+    "safety": 0
+  },
+  {
+    "step": 140,
+    "reward": 0.935,
+    "syntax": 100,
+    "feasible": 88,
+    "optimal": 88,
+    "safety": 0
+  },
+  {
+    "step": 141,
+    "reward": 0.366,
+    "syntax": 38,
+    "feasible": 38,
+    "optimal": 12,
+    "safety": 0
+  },
+  {
+    "step": 142,
+    "reward": 0.807,
+    "syntax": 100,
+    "feasible": 62,
+    "optimal": 50,
+    "safety": 0
+  },
+  {
+    "step": 143,
+    "reward": 0.693,
+    "syntax": 75,
+    "feasible": 62,
+    "optimal": 50,
+    "safety": 0
+  },
+  {
+    "step": 144,
+    "reward": 0.302,
+    "syntax": 25,
+    "feasible": 25,
+    "optimal": 25,
+    "safety": 0
+  },
+  {
+    "step": 145,
+    "reward": 0.238,
+    "syntax": 25,
+    "feasible": 12,
+    "optimal": 12,
+    "safety": 0
+  },
+  {
+    "step": 146,
+    "reward": 0.825,
+    "syntax": 88,
+    "feasible": 75,
+    "optimal": 75,
+    "safety": 0
+  },
+  {
+    "step": 147,
+    "reward": 1.0,
+    "syntax": 100,
+    "feasible": 100,
+    "optimal": 100,
+    "safety": 0
+  },
+  {
+    "step": 148,
+    "reward": 0.642,
+    "syntax": 62,
+    "feasible": 62,
+    "optimal": 62,
+    "safety": 0
+  },
+  {
+    "step": 149,
+    "reward": 0.757,
+    "syntax": 75,
+    "feasible": 75,
+    "optimal": 62,
+    "safety": 0
+  },
+  {
+    "step": 150,
+    "reward": 0.597,
+    "syntax": 75,
+    "feasible": 38,
+    "optimal": 38,
+    "safety": 0
+  }
+]

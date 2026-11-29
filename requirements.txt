@@ -1,0 +1,8 @@
+unsloth
+unsloth_zoo
+vllm
+vllm-bnb-plugin
+trl
+datasets
+z3-solver
+ortools
