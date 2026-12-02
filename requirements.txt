@@ -6,3 +6,4 @@ trl
 datasets
 z3-solver
 ortools
+treys

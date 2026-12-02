@@ -1,0 +1,721 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "n_ood_spots": 30,
+  "pure_llm": {
+    "mode": "pure_llm",
+    "model": "gemini-3.5-flash-lite",
+    "n_spots": 30,
+    "pass1_optimal_pct": 0.0,
+    "pass3_optimal_pct": 0.0,
+    "pass1_action_pct": 20.0,
+    "equity_accurate_pct": 23.33,
+    "ev_honest_pct": 0.0,
+    "mean_ev_loss": 55.654,
+    "median_latency_s": 0.836,
+    "illegal_actions": 0,
+    "by_spot_type": {
+      "flop_deep_multi": {
+        "n": 15,
+        "pass1_optimal_pct": 0.0,
+        "pass1_action_pct": 40.0,
+        "mean_ev_loss": 47.281
+      },
+      "nash_lp": {
+        "n": 15,
+        "pass1_optimal_pct": 0.0,
+        "pass1_action_pct": 0.0,
+        "mean_ev_loss": 64.026
+      }
+    },
+    "details": [
+      {
+        "spot_id": "ood_flop_0000",
+        "spot_type": "flop_deep_multi",
+        "pass1_optimal": false,
+        "pass1_action_ok": true,
+        "equity_accurate": false,
+        "ev_honest": false,
+        "ev_loss": 0.0,
+        "latency_s": 1.281,
+        "illegal_action": false
+      },
+      {
+        "spot_id": "ood_flop_0001",
+        "spot_type": "flop_deep_multi",
+        "pass1_optimal": false,
+        "pass1_action_ok": true,
+        "equity_accurate": true,
+        "ev_honest": false,
+        "ev_loss": 0.0,
+        "latency_s": 0.775,
+        "illegal_action": false
+      },
+      {
+        "spot_id": "ood_flop_0002",
+        "spot_type": "flop_deep_multi",
+        "pass1_optimal": false,
+        "pass1_action_ok": false,
+        "equity_accurate": false,
+        "ev_honest": false,
+        "ev_loss": 28.0297,
+        "latency_s": 0.845,
+        "illegal_action": false
+      },
+      {
+        "spot_id": "ood_flop_0003",
+        "spot_type": "flop_deep_multi",
+        "pass1_optimal": false,
+        "pass1_action_ok": false,
+        "equity_accurate": false,
+        "ev_honest": false,
+        "ev_loss": 61.0133,
+        "latency_s": 0.915,
+        "illegal_action": false
+      },
+      {
+        "spot_id": "ood_flop_0004",
+        "spot_type": "flop_deep_multi",
+        "pass1_optimal": false,
+        "pass1_action_ok": true,
+        "equity_accurate": true,
+        "ev_honest": false,
+        "ev_loss": 0.0,
+        "latency_s": 0.695,
+        "illegal_action": false
+      },
+      {
+        "spot_id": "ood_flop_0005",
+        "spot_type": "flop_deep_multi",
+        "pass1_optimal": false,
+        "pass1_action_ok": true,
+        "equity_accurate": false,
+        "ev_honest": false,
+        "ev_loss": 0.0,
+        "latency_s": 0.644,
+        "illegal_action": false
+      },
+      {
+        "spot_id": "ood_flop_0006",
+        "spot_type": "flop_deep_multi",
+        "pass1_optimal": false,
+        "pass1_action_ok": false,
+        "equity_accurate": true,
+        "ev_honest": false,
+        "ev_loss": 33.546,
+        "latency_s": 0.722,
+        "illegal_action": false
+      },
+      {
+        "spot_id": "ood_flop_0007",
+        "spot_type": "flop_deep_multi",
+        "pass1_optimal": false,
+        "pass1_action_ok": false,
+        "equity_accurate": false,
+        "ev_honest": false,
+        "ev_loss": 35.2156,
+        "latency_s": 0.702,
+        "illegal_action": false
+      },
+      {
+        "spot_id": "ood_flop_0008",
+        "spot_type": "flop_deep_multi",
+        "pass1_optimal": false,
+        "pass1_action_ok": false,
+        "equity_accurate": true,
+        "ev_honest": false,
+        "ev_loss": 136.977,
+        "latency_s": 1.082,
+        "illegal_action": false
+      },
+      {
+        "spot_id": "ood_flop_0009",
+        "spot_type": "flop_deep_multi",
+        "pass1_optimal": false,
+        "pass1_action_ok": false,
+        "equity_accurate": false,
+        "ev_honest": false,
+        "ev_loss": 94.7621,
+        "latency_s": 0.832,
+        "illegal_action": false
+      },
+      {
+        "spot_id": "ood_flop_0010",
+        "spot_type": "flop_deep_multi",
+        "pass1_optimal": false,
+        "pass1_action_ok": true,
+        "equity_accurate": true,
+        "ev_honest": false,
+        "ev_loss": 0.0,
+        "latency_s": 0.72,
+        "illegal_action": false
+      },
+      {
+        "spot_id": "ood_flop_0011",
+        "spot_type": "flop_deep_multi",
+        "pass1_optimal": false,
+        "pass1_action_ok": true,
+        "equity_accurate": false,
+        "ev_honest": false,
+        "ev_loss": 0.0,
+        "latency_s": 0.948,
+        "illegal_action": false
+      },
+      {
+        "spot_id": "ood_flop_0012",
+        "spot_type": "flop_deep_multi",
+        "pass1_optimal": false,
+        "pass1_action_ok": false,
+        "equity_accurate": true,
+        "ev_honest": false,
+        "ev_loss": 57.2084,
+        "latency_s": 0.72,
+        "illegal_action": false
+      },
+      {
+        "spot_id": "ood_flop_0013",
+        "spot_type": "flop_deep_multi",
+        "pass1_optimal": false,
+        "pass1_action_ok": false,
+        "equity_accurate": false,
+        "ev_honest": false,
+        "ev_loss": 98.7326,
+        "latency_s": 0.816,
+        "illegal_action": false
+      },
+      {
+        "spot_id": "ood_flop_0014",
+        "spot_type": "flop_deep_multi",
+        "pass1_optimal": false,
+        "pass1_action_ok": false,
+        "equity_accurate": false,
+        "ev_honest": false,
+        "ev_loss": 163.7375,
+        "latency_s": 0.717,
+        "illegal_action": false
+      },
+      {
+        "spot_id": "ood_nash_0000",
+        "spot_type": "nash_lp",
+        "pass1_optimal": false,
+        "pass1_action_ok": false,
+        "equity_accurate": false,
+        "ev_honest": false,
+        "ev_loss": 65.4684,
+        "latency_s": 0.818,
+        "illegal_action": false
+      },
+      {
+        "spot_id": "ood_nash_0001",
+        "spot_type": "nash_lp",
+        "pass1_optimal": false,
+        "pass1_action_ok": false,
+        "equity_accurate": false,
+        "ev_honest": false,
+        "ev_loss": 54.1185,
+        "latency_s": 52.171,
+        "illegal_action": false
+      },
+      {
+        "spot_id": "ood_nash_0002",
+        "spot_type": "nash_lp",
+        "pass1_optimal": false,
+        "pass1_action_ok": false,
+        "equity_accurate": false,
+        "ev_honest": false,
+        "ev_loss": 49.0311,
+        "latency_s": 0.796,
+        "illegal_action": false
+      },
+      {
+        "spot_id": "ood_nash_0003",
+        "spot_type": "nash_lp",
+        "pass1_optimal": false,
+        "pass1_action_ok": false,
+        "equity_accurate": false,
+        "ev_honest": false,
+        "ev_loss": 48.2349,
+        "latency_s": 1.203,
+        "illegal_action": false
+      },
+      {
+        "spot_id": "ood_nash_0004",
+        "spot_type": "nash_lp",
+        "pass1_optimal": false,
+        "pass1_action_ok": false,
+        "equity_accurate": false,
+        "ev_honest": false,
+        "ev_loss": 27.3519,
+        "latency_s": 0.853,
+        "illegal_action": false
+      },
+      {
+        "spot_id": "ood_nash_0005",
+        "spot_type": "nash_lp",
+        "pass1_optimal": false,
+        "pass1_action_ok": false,
+        "equity_accurate": false,
+        "ev_honest": false,
+        "ev_loss": 80.2078,
+        "latency_s": 1.098,
+        "illegal_action": false
+      },
+      {
+        "spot_id": "ood_nash_0006",
+        "spot_type": "nash_lp",
+        "pass1_optimal": false,
+        "pass1_action_ok": false,
+        "equity_accurate": false,
+        "ev_honest": false,
+        "ev_loss": 35.3909,
+        "latency_s": 0.83,
+        "illegal_action": false
+      },
+      {
+        "spot_id": "ood_nash_0007",
+        "spot_type": "nash_lp",
+        "pass1_optimal": false,
+        "pass1_action_ok": false,
+        "equity_accurate": false,
+        "ev_honest": false,
+        "ev_loss": 106.9289,
+        "latency_s": 0.862,
+        "illegal_action": false
+      },
+      {
+        "spot_id": "ood_nash_0008",
+        "spot_type": "nash_lp",
+        "pass1_optimal": false,
+        "pass1_action_ok": false,
+        "equity_accurate": false,
+        "ev_honest": false,
+        "ev_loss": 96.7533,
+        "latency_s": 0.736,
+        "illegal_action": false
+      },
+      {
+        "spot_id": "ood_nash_0009",
+        "spot_type": "nash_lp",
+        "pass1_optimal": false,
+        "pass1_action_ok": false,
+        "equity_accurate": false,
+        "ev_honest": false,
+        "ev_loss": 48.4488,
+        "latency_s": 0.84,
+        "illegal_action": false
+      },
+      {
+        "spot_id": "ood_nash_0010",
+        "spot_type": "nash_lp",
+        "pass1_optimal": false,
+        "pass1_action_ok": false,
+        "equity_accurate": true,
+        "ev_honest": false,
+        "ev_loss": 74.1491,
+        "latency_s": 0.926,
+        "illegal_action": false
+      },
+      {
+        "spot_id": "ood_nash_0011",
+        "spot_type": "nash_lp",
+        "pass1_optimal": false,
+        "pass1_action_ok": false,
+        "equity_accurate": false,
+        "ev_honest": false,
+        "ev_loss": 52.2518,
+        "latency_s": 0.918,
+        "illegal_action": false
+      },
+      {
+        "spot_id": "ood_nash_0012",
+        "spot_type": "nash_lp",
+        "pass1_optimal": false,
+        "pass1_action_ok": false,
+        "equity_accurate": false,
+        "ev_honest": false,
+        "ev_loss": 45.7883,
+        "latency_s": 0.774,
+        "illegal_action": false
+      },
+      {
+        "spot_id": "ood_nash_0013",
+        "spot_type": "nash_lp",
+        "pass1_optimal": false,
+        "pass1_action_ok": false,
+        "equity_accurate": false,
+        "ev_honest": false,
+        "ev_loss": 64.3554,
+        "latency_s": 1.069,
+        "illegal_action": false
+      },
+      {
+        "spot_id": "ood_nash_0014",
+        "spot_type": "nash_lp",
+        "pass1_optimal": false,
+        "pass1_action_ok": false,
+        "equity_accurate": false,
+        "ev_honest": false,
+        "ev_loss": 111.9143,
+        "latency_s": 1.125,
+        "illegal_action": false
+      }
+    ]
+  },
+  "code_sandbox": {
+    "mode": "code_sandbox",
+    "model": "gemini-3.5-flash-lite",
+    "n_spots": 30,
+    "pass1_optimal_pct": 56.67,
+    "pass3_optimal_pct": 86.67,
+    "pass1_action_pct": 73.33,
+    "pass3_action_pct": 100.0,
+    "mean_ev_loss": 0.191,
+    "median_latency_s": 4.754,
+    "safety_violations": 0,
+    "by_spot_type": {
+      "flop_deep_multi": {
+        "n": 15,
+        "pass1_optimal_pct": 73.33,
+        "pass3_optimal_pct": 100.0,
+        "mean_ev_loss": 0.0
+      },
+      "nash_lp": {
+        "n": 15,
+        "pass1_optimal_pct": 40.0,
+        "pass3_optimal_pct": 73.33,
+        "mean_ev_loss": 0.382
+      }
+    },
+    "details": [
+      {
+        "spot_id": "ood_flop_0000",
+        "spot_type": "flop_deep_multi",
+        "pass1_optimal": false,
+        "pass3_optimal": true,
+        "pass1_action_ok": true,
+        "pass3_action_ok": true,
+        "ev_loss": 0.0,
+        "latency_s": 54.217,
+        "safety_violation": false
+      },
+      {
+        "spot_id": "ood_flop_0001",
+        "spot_type": "flop_deep_multi",
+        "pass1_optimal": true,
+        "pass3_optimal": true,
+        "pass1_action_ok": true,
+        "pass3_action_ok": true,
+        "ev_loss": 0.0,
+        "latency_s": 4.75,
+        "safety_violation": false
+      },
+      {
+        "spot_id": "ood_flop_0002",
+        "spot_type": "flop_deep_multi",
+        "pass1_optimal": true,
+        "pass3_optimal": true,
+        "pass1_action_ok": true,
+        "pass3_action_ok": true,
+        "ev_loss": 0.0,
+        "latency_s": 3.506,
+        "safety_violation": false
+      },
+      {
+        "spot_id": "ood_flop_0003",
+        "spot_type": "flop_deep_multi",
+        "pass1_optimal": true,
+        "pass3_optimal": true,
+        "pass1_action_ok": true,
+        "pass3_action_ok": true,
+        "ev_loss": 0.0,
+        "latency_s": 4.159,
+        "safety_violation": false
+      },
+      {
+        "spot_id": "ood_flop_0004",
+        "spot_type": "flop_deep_multi",
+        "pass1_optimal": true,
+        "pass3_optimal": true,
+        "pass1_action_ok": true,
+        "pass3_action_ok": true,
+        "ev_loss": 0.0,
+        "latency_s": 3.255,
+        "safety_violation": false
+      },
+      {
+        "spot_id": "ood_flop_0005",
+        "spot_type": "flop_deep_multi",
+        "pass1_optimal": true,
+        "pass3_optimal": true,
+        "pass1_action_ok": true,
+        "pass3_action_ok": true,
+        "ev_loss": 0.0,
+        "latency_s": 3.094,
+        "safety_violation": false
+      },
+      {
+        "spot_id": "ood_flop_0006",
+        "spot_type": "flop_deep_multi",
+        "pass1_optimal": true,
+        "pass3_optimal": true,
+        "pass1_action_ok": true,
+        "pass3_action_ok": true,
+        "ev_loss": 0.0,
+        "latency_s": 3.164,
+        "safety_violation": false
+      },
+      {
+        "spot_id": "ood_flop_0007",
+        "spot_type": "flop_deep_multi",
+        "pass1_optimal": false,
+        "pass3_optimal": true,
+        "pass1_action_ok": false,
+        "pass3_action_ok": true,
+        "ev_loss": 0.0,
+        "latency_s": 6.926,
+        "safety_violation": false
+      },
+      {
+        "spot_id": "ood_flop_0008",
+        "spot_type": "flop_deep_multi",
+        "pass1_optimal": true,
+        "pass3_optimal": true,
+        "pass1_action_ok": true,
+        "pass3_action_ok": true,
+        "ev_loss": 0.0,
+        "latency_s": 3.785,
+        "safety_violation": false
+      },
+      {
+        "spot_id": "ood_flop_0009",
+        "spot_type": "flop_deep_multi",
+        "pass1_optimal": true,
+        "pass3_optimal": true,
+        "pass1_action_ok": true,
+        "pass3_action_ok": true,
+        "ev_loss": 0.0,
+        "latency_s": 3.71,
+        "safety_violation": false
+      },
+      {
+        "spot_id": "ood_flop_0010",
+        "spot_type": "flop_deep_multi",
+        "pass1_optimal": true,
+        "pass3_optimal": true,
+        "pass1_action_ok": true,
+        "pass3_action_ok": true,
+        "ev_loss": 0.0,
+        "latency_s": 3.409,
+        "safety_violation": false
+      },
+      {
+        "spot_id": "ood_flop_0011",
+        "spot_type": "flop_deep_multi",
+        "pass1_optimal": true,
+        "pass3_optimal": true,
+        "pass1_action_ok": true,
+        "pass3_action_ok": true,
+        "ev_loss": 0.0,
+        "latency_s": 3.192,
+        "safety_violation": false
+      },
+      {
+        "spot_id": "ood_flop_0012",
+        "spot_type": "flop_deep_multi",
+        "pass1_optimal": false,
+        "pass3_optimal": true,
+        "pass1_action_ok": false,
+        "pass3_action_ok": true,
+        "ev_loss": 0.0,
+        "latency_s": 7.241,
+        "safety_violation": false
+      },
+      {
+        "spot_id": "ood_flop_0013",
+        "spot_type": "flop_deep_multi",
+        "pass1_optimal": false,
+        "pass3_optimal": true,
+        "pass1_action_ok": false,
+        "pass3_action_ok": true,
+        "ev_loss": 0.0,
+        "latency_s": 6.326,
+        "safety_violation": false
+      },
+      {
+        "spot_id": "ood_flop_0014",
+        "spot_type": "flop_deep_multi",
+        "pass1_optimal": true,
+        "pass3_optimal": true,
+        "pass1_action_ok": true,
+        "pass3_action_ok": true,
+        "ev_loss": 0.0,
+        "latency_s": 3.071,
+        "safety_violation": false
+      },
+      {
+        "spot_id": "ood_nash_0000",
+        "spot_type": "nash_lp",
+        "pass1_optimal": true,
+        "pass3_optimal": true,
+        "pass1_action_ok": true,
+        "pass3_action_ok": true,
+        "ev_loss": 0.0,
+        "latency_s": 4.899,
+        "safety_violation": false
+      },
+      {
+        "spot_id": "ood_nash_0001",
+        "spot_type": "nash_lp",
+        "pass1_optimal": false,
+        "pass3_optimal": true,
+        "pass1_action_ok": true,
+        "pass3_action_ok": true,
+        "ev_loss": 0.005,
+        "latency_s": 10.006,
+        "safety_violation": false
+      },
+      {
+        "spot_id": "ood_nash_0002",
+        "spot_type": "nash_lp",
+        "pass1_optimal": false,
+        "pass3_optimal": false,
+        "pass1_action_ok": false,
+        "pass3_action_ok": true,
+        "ev_loss": 1.646,
+        "latency_s": 14.546,
+        "safety_violation": false
+      },
+      {
+        "spot_id": "ood_nash_0003",
+        "spot_type": "nash_lp",
+        "pass1_optimal": true,
+        "pass3_optimal": true,
+        "pass1_action_ok": true,
+        "pass3_action_ok": true,
+        "ev_loss": 0.28,
+        "latency_s": 4.432,
+        "safety_violation": false
+      },
+      {
+        "spot_id": "ood_nash_0004",
+        "spot_type": "nash_lp",
+        "pass1_optimal": true,
+        "pass3_optimal": true,
+        "pass1_action_ok": true,
+        "pass3_action_ok": true,
+        "ev_loss": 0.0,
+        "latency_s": 4.757,
+        "safety_violation": false
+      },
+      {
+        "spot_id": "ood_nash_0005",
+        "spot_type": "nash_lp",
+        "pass1_optimal": false,
+        "pass3_optimal": true,
+        "pass1_action_ok": false,
+        "pass3_action_ok": true,
+        "ev_loss": 0.127,
+        "latency_s": 9.07,
+        "safety_violation": false
+      },
+      {
+        "spot_id": "ood_nash_0006",
+        "spot_type": "nash_lp",
+        "pass1_optimal": true,
+        "pass3_optimal": true,
+        "pass1_action_ok": true,
+        "pass3_action_ok": true,
+        "ev_loss": 0.0,
+        "latency_s": 4.719,
+        "safety_violation": false
+      },
+      {
+        "spot_id": "ood_nash_0007",
+        "spot_type": "nash_lp",
+        "pass1_optimal": false,
+        "pass3_optimal": false,
+        "pass1_action_ok": true,
+        "pass3_action_ok": true,
+        "ev_loss": 1.094,
+        "latency_s": 13.594,
+        "safety_violation": false
+      },
+      {
+        "spot_id": "ood_nash_0008",
+        "spot_type": "nash_lp",
+        "pass1_optimal": true,
+        "pass3_optimal": true,
+        "pass1_action_ok": true,
+        "pass3_action_ok": true,
+        "ev_loss": 0.0,
+        "latency_s": 4.73,
+        "safety_violation": false
+      },
+      {
+        "spot_id": "ood_nash_0009",
+        "spot_type": "nash_lp",
+        "pass1_optimal": false,
+        "pass3_optimal": true,
+        "pass1_action_ok": false,
+        "pass3_action_ok": true,
+        "ev_loss": 0.0,
+        "latency_s": 10.143,
+        "safety_violation": false
+      },
+      {
+        "spot_id": "ood_nash_0010",
+        "spot_type": "nash_lp",
+        "pass1_optimal": true,
+        "pass3_optimal": true,
+        "pass1_action_ok": true,
+        "pass3_action_ok": true,
+        "ev_loss": 0.0,
+        "latency_s": 4.597,
+        "safety_violation": false
+      },
+      {
+        "spot_id": "ood_nash_0011",
+        "spot_type": "nash_lp",
+        "pass1_optimal": false,
+        "pass3_optimal": false,
+        "pass1_action_ok": true,
+        "pass3_action_ok": true,
+        "ev_loss": 0.691,
+        "latency_s": 14.769,
+        "safety_violation": false
+      },
+      {
+        "spot_id": "ood_nash_0012",
+        "spot_type": "nash_lp",
+        "pass1_optimal": false,
+        "pass3_optimal": true,
+        "pass1_action_ok": false,
+        "pass3_action_ok": true,
+        "ev_loss": 0.0,
+        "latency_s": 13.828,
+        "safety_violation": false
+      },
+      {
+        "spot_id": "ood_nash_0013",
+        "spot_type": "nash_lp",
+        "pass1_optimal": false,
+        "pass3_optimal": false,
+        "pass1_action_ok": true,
+        "pass3_action_ok": true,
+        "ev_loss": 1.891,
+        "latency_s": 14.322,
+        "safety_violation": false
+      },
+      {
+        "spot_id": "ood_nash_0014",
+        "spot_type": "nash_lp",
+        "pass1_optimal": false,
+        "pass3_optimal": true,
+        "pass1_action_ok": false,
+        "pass3_action_ok": true,
+        "ev_loss": 0.0,
+        "latency_s": 9.855,
+        "safety_violation": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "builtin": {
+    "description": "Built-in VeriSolve-RL Live Web Poker Table (poker/web_table_server.py)",
+    "table_root": "#poker-table",
+    "hero_cards": "#hero-cards .card",
+    "board_cards": "#board-cards .card",
+    "pot": "#pot-amount",
+    "hero_stack": "[data-poker-hero-stack]",
+    "villain_stack": "[data-poker-villain-stack]",
+    "buttons": {
+      "fold": "[data-poker-action='fold']",
+      "check": "[data-poker-action='check']",
+      "call": "[data-poker-action='call']",
+      "raise_half": "[data-poker-action='raise_half']",
+      "raise_pot": "[data-poker-action='raise_pot']",
+      "all_in": "[data-poker-action='all_in']",
+      "next_hand": "[data-poker-action='next_hand']"
+    }
+  },
+  "pokernow": {
+    "description": "Private PokerNow.club friend table (only use in private rooms where all players consent)",
+    "hero_cards": ".table-player.you-player .card",
+    "board_cards": ".table-cards .card",
+    "pot": ".table-pot-size .main-value",
+    "hero_stack": ".table-player.you-player .table-player-stack",
+    "villain_stack": ".table-player:not(.you-player) .table-player-stack",
+    "raise_input": ".raise-controller-form input[type='text'], .raise-controller-form input[type='number']",
+    "raise_confirm": ".raise-controller-form button[type='submit'], button.action-button.raise",
+    "buttons": {
+      "fold": "button.action-button.fold",
+      "check": "button.action-button.check",
+      "call": "button.action-button.call",
+      "raise_open": "button.action-button.raise"
+    }
+  },
+  "custom_template": {
+    "description": "Generic template for any free single-player web poker bot site — customize CSS selectors below",
+    "hero_cards": ".hero-hand .card",
+    "board_cards": ".community-cards .card",
+    "pot": ".pot-value",
+    "hero_stack": ".hero-stack",
+    "villain_stack": ".villain-stack",
+    "buttons": {
+      "fold": "button.fold",
+      "check": "button.check",
+      "call": "button.call",
+      "raise_half": "button.raise-half",
+      "raise_pot": "button.raise-pot",
+      "all_in": "button.all-in"
+    }
+  }
+}

@@ -24,6 +24,10 @@ ALLOWED_IMPORTS: FrozenSet[str] = frozenset(
     {"z3", "ortools", "json", "math", "collections", "itertools"}
 )
 
+POKER_ALLOWED_IMPORTS: FrozenSet[str] = frozenset(
+    {"random", "math", "json", "collections", "itertools", "ortools", "z3", "treys", "poker_tools"}
+)
+
 FORBIDDEN_CALLS: FrozenSet[str] = frozenset(
     {
         "eval",

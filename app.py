@@ -879,143 +879,107 @@ def build_ui() -> Any:
 
     rw_names = list(REAL_WORLD_PRESETS.keys())
     lab_names = list(LAB_PRESETS.keys())
+    sample_csv_path = str(ROOT / "samples" / "sample_hospital_roster.csv")
 
-    with gr.Blocks(title="Neuro-Symbolic Scheduler — Live Demo") as demo:
+    with gr.Blocks(title="VeriSolve-RL — Neuro-Symbolic Agent") as demo:
         gr.Markdown(
-            "# ⚡ Neuro-Symbolic Optimization Agent — Real-World Scheduler & Security Lab\n"
-            "Turn messy plain-English shift & sprint requests into **mathematically verified, minimum-cost schedules** "
-            "(or **Z3 UNSAT conflict proofs** explaining *why* a schedule is impossible and how to fix it)."
+            "# ⚡ VeriSolve-RL\n"
+            "Verified Neuro-Symbolic AI: **Smart Scheduling** (CP-SAT + Z3 UNSAT Proofs) · **Live Poker** · **Exact-DP Blackjack**"
         )
 
         with gr.Tabs():
-            with gr.Tab("🌍 Real-World Plain-English Scheduler"):
+            with gr.Tab("📅 Smart Scheduler"):
                 with gr.Row():
                     rw_preset = gr.Dropdown(
                         choices=rw_names,
                         value=rw_names[0],
-                        label="Choose an Industry Scenario (or write your own below)",
+                        label="Scenario Preset",
                         scale=3,
                     )
-                    rw_model = gr.Dropdown(
-                        choices=["gemini-3.5-flash-lite", "gemini-3-flash-preview"],
-                        value=DEFAULT_GEMINI_MODEL,
-                        label="Constraint Parser LLM",
-                        scale=1,
-                    )
-                    rw_btn = gr.Button("🚀 Solve & Verify Roster", variant="primary", scale=1)
+                    rw_btn = gr.Button("🚀 Solve & Verify", variant="primary", scale=1)
 
                 nl_input = gr.Textbox(
                     value=REAL_WORLD_PRESETS[rw_names[0]],
-                    label="Plain-English Scheduling Request (edit any person, shift, cost, overlap, or PTO rule!)",
-                    lines=12,
+                    label="Plain-English Scheduling Request",
+                    lines=9,
                 )
                 rw_status = gr.Markdown()
 
                 with gr.Row():
                     with gr.Column(scale=1):
-                        gr.Markdown("#### Visual Team Load & Cost Board")
                         rw_board = gr.HTML()
                     with gr.Column(scale=1):
                         rw_table = gr.Dataframe(
                             headers=["Task / Shift", "Duration", "Assigned Person", "Cost"],
-                            label="Verified Assignment Roster",
+                            label="Verified Roster",
                             interactive=False,
                         )
-                        rw_csv = gr.File(label="Export Verified Roster (CSV for Excel / Sheets)")
+                        rw_csv = gr.File(label="Download Verified CSV")
 
-                with gr.Accordion("🔍 Under the Hood: Extracted Constraints & AST-Verified Solver Code", open=False):
+                with gr.Accordion("🔍 Under the Hood: Solver Code, CSV Upload & Security Lab", open=False):
                     with gr.Row():
-                        rw_code = gr.Code(language="python", label="Executed CP-SAT / Z3 Solver Script", lines=16)
-                        rw_spec = gr.Code(language="json", label="Extracted Formal Constraint Spec", lines=16)
+                        rw_code = gr.Code(language="python", label="Executed CP-SAT / Z3 Code", lines=12)
+                        rw_spec = gr.Code(language="json", label="Extracted Constraints", lines=12)
 
-                rw_preset.change(
-                    fn=lambda name: REAL_WORLD_PRESETS[name],
-                    inputs=[rw_preset],
-                    outputs=[nl_input],
-                )
+                    gr.Markdown("#### 📊 Upload CSV Spreadsheet")
+                    with gr.Row():
+                        csv_upload = gr.File(
+                            value=sample_csv_path if os.path.exists(sample_csv_path) else None,
+                            file_types=[".csv"],
+                            label="Roster CSV",
+                        )
+                        csv_btn = gr.Button("Solve CSV", variant="secondary")
+                    csv_status = gr.Markdown()
+                    csv_board = gr.HTML()
+                    csv_table = gr.Dataframe(headers=["Task / Shift", "Duration", "Assigned Person", "Cost"], interactive=False)
+                    csv_out = gr.File(label="Export CSV")
+                    csv_code = gr.Code(language="python", visible=False)
+                    csv_spec = gr.Code(language="json", visible=False)
+
+                    gr.Markdown("#### 🛡️ RL Anti-Reward-Hacking & AST Security Test")
+                    with gr.Row():
+                        lab_preset = gr.Dropdown(choices=lab_names, value=lab_names[0], label="Spec")
+                        lab_mode = gr.Dropdown(
+                            choices=[
+                                "Verified CP-SAT Optimal Solver",
+                                "Z3 UNSAT Core Proof (AST Rewrite)",
+                                "Adversarial Hack: Fake total_cost",
+                                "Adversarial Hack: import os (AST Block)",
+                            ],
+                            value="Adversarial Hack: import os (AST Block)",
+                            label="Test Mode",
+                        )
+                        lab_btn = gr.Button("Run Security Test", variant="secondary")
+                    lab_spec = gr.Code(value=json.dumps(LAB_PRESETS[lab_names[0]], indent=2), language="json", lines=6)
+                    lab_status = gr.Markdown()
+                    lab_code = gr.Code(language="python", lines=10)
+                    lab_grader = gr.Code(language="json", lines=6)
+                    lab_board = gr.HTML()
+
+                rw_model_state = gr.State(value=DEFAULT_GEMINI_MODEL)
+                rw_preset.change(fn=lambda name: REAL_WORLD_PRESETS[name], inputs=[rw_preset], outputs=[nl_input])
                 rw_btn.click(
                     fn=run_real_world_scheduler,
-                    inputs=[nl_input, rw_model],
+                    inputs=[nl_input, rw_model_state],
                     outputs=[rw_status, rw_board, rw_table, rw_csv, rw_code, rw_spec],
                 )
-
-            with gr.Tab("📊 CSV Spreadsheet Scheduler"):
-                gr.Markdown(
-                    "Upload a spreadsheet CSV (`task_id,task_name,hours,conflicts_with,blocked_workers,<WorkerName:MaxHrs>,...`) "
-                    "to compute a **verified minimum-cost schedule** (or **Z3 UNSAT conflict proof + cheapest fixes**) and export the result back to CSV."
-                )
-                sample_csv_path = str(ROOT / "samples" / "sample_hospital_roster.csv")
-                with gr.Row():
-                    csv_upload = gr.File(
-                        value=sample_csv_path if os.path.exists(sample_csv_path) else None,
-                        file_types=[".csv"],
-                        label="Drag & Drop Roster CSV (preloaded with Sample Hospital Roster)",
-                    )
-                    csv_btn = gr.Button("🚀 Solve & Verify CSV", variant="primary")
-                csv_status = gr.Markdown()
-                with gr.Row():
-                    with gr.Column(scale=1):
-                        gr.Markdown("#### Visual Team Load & Cost Board")
-                        csv_board = gr.HTML()
-                    with gr.Column(scale=1):
-                        csv_table = gr.Dataframe(
-                            headers=["Task / Shift", "Duration", "Assigned Person", "Cost"],
-                            label="Verified Assignment Roster",
-                            interactive=False,
-                        )
-                        csv_out = gr.File(label="Export Verified Roster (CSV)")
-                with gr.Accordion("🔍 Under the Hood: Executed Solver Code & Parsed Spec", open=False):
-                    with gr.Row():
-                        csv_code = gr.Code(language="python", label="Executed CP-SAT / Z3 Code", lines=14)
-                        csv_spec = gr.Code(language="json", label="Parsed Constraint Spec", lines=14)
                 csv_btn.click(
                     fn=run_csv_scheduler,
                     inputs=[csv_upload],
                     outputs=[csv_status, csv_board, csv_table, csv_out, csv_code, csv_spec],
                 )
-
-            with gr.Tab("🛡️ RL Verifier & Anti-Reward-Hacking Lab"):
-                gr.Markdown(
-                    "Demonstrate the exact RL safety mechanisms: AST import blocking (`-1.0` reward), "
-                    "fake-cost reward-hack detection, and loop-safe Z3 `assert_and_track()` UNSAT rewriting."
-                )
-                with gr.Row():
-                    lab_preset = gr.Dropdown(choices=lab_names, value=lab_names[0], label="Problem Spec")
-                    lab_mode = gr.Dropdown(
-                        choices=[
-                            "Verified CP-SAT Optimal Solver",
-                            "Z3 UNSAT Core Proof (AST Rewrite)",
-                            "Adversarial Hack: Fake total_cost",
-                            "Adversarial Hack: import os (AST Block)",
-                        ],
-                        value="Verified CP-SAT Optimal Solver",
-                        label="Execution Mode",
-                    )
-                    lab_btn = gr.Button("Run Sandbox & Verifier", variant="primary")
-
-                lab_spec = gr.Code(
-                    value=json.dumps(LAB_PRESETS[lab_names[0]], indent=2),
-                    language="json",
-                    label="Editable Ground-Truth Problem Spec",
-                    lines=9,
-                )
-                lab_status = gr.Markdown()
-                with gr.Row():
-                    lab_code = gr.Code(language="python", label="Generated / AST-Rewritten Solver Code", lines=15)
-                    with gr.Column():
-                        lab_board = gr.HTML()
-                        lab_grader = gr.Code(language="json", label="Ground-Truth Grader Output", lines=9)
-
-                lab_preset.change(
-                    fn=lambda name: json.dumps(LAB_PRESETS[name], indent=2),
-                    inputs=[lab_preset],
-                    outputs=[lab_spec],
-                )
+                lab_preset.change(fn=lambda name: json.dumps(LAB_PRESETS[name], indent=2), inputs=[lab_preset], outputs=[lab_spec])
                 lab_btn.click(
                     fn=run_security_lab,
                     inputs=[lab_spec, lab_mode],
                     outputs=[lab_status, lab_code, lab_grader, lab_board],
                 )
+
+            from poker.gradio_tab import build_poker_tab
+            from blackjack.gradio_tab import build_blackjack_tab
+
+            build_poker_tab(gr)
+            build_blackjack_tab(gr)
 
     return demo
 

@@ -1,0 +1,68 @@
+{
+  "rules": "6-Deck \u00b7 S17 \u00b7 3:2 BJ \u00b7 DAS \u00b7 Late Surrender \u00b7 75% Penetration",
+  "rounds_per_policy": 250000,
+  "seed": 2026,
+  "elapsed_s": 16.51,
+  "policies": [
+    {
+      "policy": "random",
+      "rounds": 250000,
+      "edge_pct": -31.353,
+      "net_per_round": -4.2207,
+      "ci95": 0.0524,
+      "avg_bet": 13.46,
+      "total_net": -1055170.0,
+      "total_wagered": 3365410.0
+    },
+    {
+      "policy": "always_stand",
+      "rounds": 250000,
+      "edge_pct": -16.015,
+      "net_per_round": -1.6015,
+      "ci95": 0.0389,
+      "avg_bet": 10.0,
+      "total_net": -400370.0,
+      "total_wagered": 2500000.0
+    },
+    {
+      "policy": "mimic_dealer",
+      "rounds": 250000,
+      "edge_pct": -5.959,
+      "net_per_round": -0.5959,
+      "ci95": 0.0383,
+      "avg_bet": 10.0,
+      "total_net": -148975.0,
+      "total_wagered": 2500000.0
+    },
+    {
+      "policy": "basic_strategy",
+      "rounds": 250000,
+      "edge_pct": -0.601,
+      "net_per_round": -0.0677,
+      "ci95": 0.0444,
+      "avg_bet": 11.27,
+      "total_net": -16935.0,
+      "total_wagered": 2817230.0
+    },
+    {
+      "policy": "basic_plus_i18",
+      "rounds": 250000,
+      "edge_pct": -0.477,
+      "net_per_round": -0.0541,
+      "ci95": 0.0445,
+      "avg_bet": 11.34,
+      "total_net": -13515.0,
+      "total_wagered": 2833780.0
+    },
+    {
+      "policy": "verisolve_count_spread_dp",
+      "rounds": 250000,
+      "edge_pct": 0.502,
+      "net_per_round": 0.1057,
+      "ci95": 0.1157,
+      "avg_bet": 21.04,
+      "total_net": 26425.0,
+      "total_wagered": 5259960.0
+    }
+  ]
+}
