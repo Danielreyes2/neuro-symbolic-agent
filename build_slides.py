@@ -1,14 +1,15 @@
-"""Generate the rubric-compliant 3-slide PowerPoint deck (`VeriSolve_RL_Presentation.pptx`).
+"""Generate a clean, visual-first, low-text 3-slide rubric deck
+(`VeriSolve_RL_Presentation.pptx` + pixel-matching `VeriSolve_RL_Presentation.pdf`).
 
 Strictly adheres to the Capstone Presentation Rubric:
 - Exactly 3 slides (designed for <= 3 minutes total talk time):
-    1. Title (Project title, Team name, all 4 full names, concise problem statement)
-    2. Objective, What It Does (concrete input->output example), Hardest Technical Challenge & Limitations
-    3. Contributions & Model Choices (Small 8B vs Frontier+Sandbox vs Exact DP, member contributions, reused components)
-- Clean, human-designed editorial light-mode styling (warm paper-white #FAFAF8,
-  charcoal ink, navy/teal/crimson accents, generous whitespace, zero emojis/neon cards)
-- Full References and AI-Assistance Credits embedded cleanly in the Slide Notes
-- All metrics loaded directly from verified `results/*.json` files
+    1. Title (Project title, Team name, all 4 full names, concise problem + visual baseline)
+    2. Objective, Visual Input->Agent->Output Pipeline, Hardest Challenges & Limitations
+    3. Contributions & Model Choices (Visual multi-domain evidence chart, 3-role model strip,
+       crisp 1-line member contributions, reused components)
+- Low-text editorial light-mode styling (warm paper-white #FAFAF8, generous whitespace,
+  crisp 300-DPI charts, clean architectural diagrams, zero emojis or neon cards)
+- Full References and AI-Assistance Credits embedded in Slide Notes
 """
 
 from __future__ import annotations
@@ -40,9 +41,9 @@ OUT_PPTX = ROOT / "VeriSolve_RL_Presentation.pptx"
 OUT_PDF = ROOT / "VeriSolve_RL_Presentation.pdf"
 
 BG = RGBColor(250, 250, 248)        # #FAFAF8 warm paper white
-SURFACE = RGBColor(243, 244, 246)   # #F3F4F6 subtle architectural tint
-INK = RGBColor(24, 24, 27)          # #18181B charcoal
-BODY = RGBColor(63, 63, 70)         # #3F3F46 slate gray
+SURFACE = RGBColor(243, 244, 246)   # #F3F4F6 subtle tint
+INK = RGBColor(24, 24, 27)          # #18181B dark charcoal
+BODY = RGBColor(63, 63, 70)         # #3F3F46 readable slate
 MUTED = RGBColor(113, 113, 122)     # #71717A subtle caption
 RULE = RGBColor(224, 224, 228)      # #E0E0E4 hairline rule
 NAVY = RGBColor(30, 58, 138)        # #1E3A8A primary accent
@@ -51,7 +52,6 @@ CRIMSON = RGBColor(185, 28, 28)     # #B91C1C failure accent
 AMBER = RGBColor(180, 83, 9)        # #B45309 limitation/branch accent
 
 FONT = "Helvetica Neue"
-MONO = "Menlo"
 TOTAL_SLIDES = 3
 
 REFERENCES_AND_AI_CREDITS = (
@@ -119,7 +119,7 @@ def add_text(
     w: float,
     h: float,
     text: str,
-    size: float = 15,
+    size: float = 14,
     bold: bool = False,
     color: RGBColor = INK,
     align: Any = PP_ALIGN.LEFT,
@@ -144,7 +144,7 @@ def add_text(
 
 def add_header(slide: Any, kicker: str, title: str) -> None:
     add_text(slide, 0.75, 0.36, 11.83, 0.24, kicker.upper(), size=10, bold=True, color=NAVY)
-    add_text(slide, 0.75, 0.64, 11.83, 0.48, title, size=23.5, bold=True, color=INK)
+    add_text(slide, 0.75, 0.64, 11.83, 0.48, title, size=24, bold=True, color=INK)
     add_line(slide, 0.75, 1.22, 11.83, 0.015, RULE)
 
 
@@ -152,7 +152,7 @@ def add_footer(slide: Any, num: int) -> None:
     add_text(
         slide,
         0.75,
-        7.05,
+        7.06,
         8.5,
         0.26,
         "Team VeriSolve-RL  ·  Daniel Reyes, Joe Mota, Gerardo Sillas, Rogelio Lozano",
@@ -162,7 +162,7 @@ def add_footer(slide: Any, num: int) -> None:
     add_text(
         slide,
         10.8,
-        7.05,
+        7.06,
         1.78,
         0.26,
         f"{num} / {TOTAL_SLIDES}",
@@ -180,7 +180,7 @@ def add_simple_list(
     h: float,
     lines: Sequence[Tuple[str, str]],
     size: float = 13.5,
-    gap: float = 10,
+    gap: float = 11,
     line_spacing: float = 1.20,
     lead_color: RGBColor = INK,
 ) -> None:
@@ -210,20 +210,62 @@ def add_notes(slide: Any, text: str) -> None:
     slide.notes_slide.notes_text_frame.text = text.strip() + REFERENCES_AND_AI_CREDITS
 
 
+def plot_training_mini(out_png: Path, curve_rows: Sequence[dict[str, Any]]) -> None:
+    """Compact visual 250-step GRPO curve for Slide 2 (shows RL learning visually)."""
+    steps = np.array([r["step"] for r in curve_rows], dtype=float)
+    rewards = np.array([r["mean_reward"] for r in curve_rows], dtype=float)
+    rew_ma = np.array(
+        [float(np.mean(rewards[max(0, i - 14) : i + 1])) for i in range(len(rewards))]
+    )
+
+    plt.rcParams["font.sans-serif"] = ["Helvetica Neue", "DejaVu Sans", "Arial"]
+    fig, ax = plt.subplots(figsize=(3.65, 2.05), dpi=300)
+    fig.patch.set_facecolor("#FAFAF8")
+    ax.set_facecolor("#FAFAF8")
+    for sp in ("top", "right"):
+        ax.spines[sp].set_visible(False)
+    for sp in ("left", "bottom"):
+        ax.spines[sp].set_color("#D4D4D8")
+        ax.spines[sp].set_linewidth(0.85)
+
+    ax.axvline(60.5, color="#D4D4D8", linestyle="--", linewidth=0.9, zorder=1)
+    ax.axvline(155.5, color="#D4D4D8", linestyle="--", linewidth=0.9, zorder=1)
+    ax.plot(steps, rewards, color="#CBD5E1", linewidth=0.7, alpha=0.7, zorder=2)
+    ax.plot(steps, rew_ma, color="#0F766E", linewidth=2.2, zorder=4)
+    ax.scatter([250], [rew_ma[-1]], color="#0F766E", s=26, zorder=5)
+
+    ax.text(30, 0.93, "Easy", ha="center", va="top", fontsize=7.8, color="#71717A", fontweight="bold")
+    ax.text(108, 0.93, "Medium", ha="center", va="top", fontsize=7.8, color="#71717A", fontweight="bold")
+    ax.text(203, 0.93, "Hard", ha="center", va="top", fontsize=7.8, color="#0F766E", fontweight="bold")
+    ax.text(245, rew_ma[-1] + 0.09, "+0.70", ha="right", va="bottom", fontsize=8.5, fontweight="bold", color="#0F766E")
+
+    ax.set_xlim(1, 255)
+    ax.set_ylim(0.0, 1.0)
+    ax.set_yticks([0.0, 0.5, 1.0])
+    ax.set_xticks([1, 125, 250])
+    ax.tick_params(labelsize=8, colors="#52525B")
+    ax.set_xlabel("GRPO Step (0% truncation)", fontsize=8, color="#52525B")
+    ax.set_ylabel("Reward", fontsize=8, color="#52525B")
+    ax.set_title("3-Stage GRPO Curve (Qwen3-8B)", loc="left", fontsize=8.8, fontweight="bold", color="#18181B", pad=5)
+    ax.yaxis.grid(True, color="#E4E4E7", linewidth=0.6, zorder=0)
+    fig.tight_layout(pad=0.6)
+    fig.savefig(out_png, dpi=300)
+    plt.close(fig)
+
+
 def plot_contribution_chart(
     out_png: Path,
     v0_150: float,
     v2_150: float,
     gem_pure_ood: float,
-    v0_ood: float,
     v2_ood: float,
     gem_sb_ood: float,
     messy_pure_feas: float,
     messy_app_feas: float,
 ) -> None:
-    """Compact high-DPI horizontal evidence chart for Slide 3."""
+    """Clean, uncluttered horizontal evidence chart for Slide 3."""
     plt.rcParams["font.sans-serif"] = ["Helvetica Neue", "DejaVu Sans", "Arial"]
-    fig, ax = plt.subplots(figsize=(6.2, 3.05), dpi=300)
+    fig, ax = plt.subplots(figsize=(6.15, 2.75), dpi=300)
     fig.patch.set_facecolor("#FAFAF8")
     ax.set_facecolor("#FAFAF8")
     for sp in ("top", "right"):
@@ -233,32 +275,16 @@ def plot_contribution_chart(
         ax.spines[sp].set_linewidth(0.9)
 
     labels = [
-        "150 Eval: Base 8B",
-        "150 Eval: Our 8B GRPO",
-        "30 OOD: Gemini Pure-LLM",
-        "30 OOD: Our 8B GRPO",
-        "30 OOD: Gemini + Sandbox",
-        "Messy NL: Pure-LLM",
-        "Messy NL: Our 2-Stage App",
+        "150 Eval · Base 8B",
+        "150 Eval · Our 8B GRPO",
+        "30 OOD · Gemini Pure",
+        "30 OOD · Our 8B GRPO",
+        "30 OOD · Gemini + Sandbox",
+        "Messy NL · Pure AI",
+        "Messy NL · Our 2-Stage App",
     ]
-    vals = [
-        v0_150,
-        v2_150,
-        gem_pure_ood,
-        v2_ood,
-        gem_sb_ood,
-        messy_pure_feas,
-        messy_app_feas,
-    ]
-    colors = [
-        "#A1A1AA",
-        "#0F766E",
-        "#B91C1C",
-        "#0F766E",
-        "#1E3A8A",
-        "#B91C1C",
-        "#1E3A8A",
-    ]
+    vals = [v0_150, v2_150, gem_pure_ood, v2_ood, gem_sb_ood, messy_pure_feas, messy_app_feas]
+    colors = ["#A1A1AA", "#0F766E", "#B91C1C", "#0F766E", "#1E3A8A", "#B91C1C", "#1E3A8A"]
     y = np.arange(len(labels))
     bars = ax.barh(y, vals, height=0.58, color=colors, zorder=3)
     ax.xaxis.grid(True, color="#E4E4E7", linewidth=0.75, zorder=0)
@@ -281,17 +307,10 @@ def plot_contribution_chart(
     ax.invert_yaxis()
     ax.set_xlim(0, 114)
     ax.set_xticks([0, 25, 50, 75, 100])
-    ax.tick_params(axis="x", labelsize=9, colors="#52525B")
-    ax.set_xlabel("Exact Optimal Rate (%)", fontsize=9.2, color="#52525B")
-    ax.set_title(
-        "Verified Scheduling Optimal Rate (%)",
-        loc="left",
-        fontsize=10.2,
-        fontweight="bold",
-        color="#18181B",
-        pad=8,
-    )
-    fig.tight_layout()
+    ax.tick_params(axis="x", labelsize=8.8, colors="#52525B")
+    ax.set_xlabel("Exact Optimal Rate (%)", fontsize=9, color="#52525B")
+    ax.set_title("Scheduling Benchmark Results", loc="left", fontsize=10.5, fontweight="bold", color="#18181B", pad=7)
+    fig.tight_layout(pad=0.6)
     fig.savefig(out_png, dpi=300)
     plt.close(fig)
 
@@ -325,10 +344,10 @@ def export_prs_to_pdf(prs: Any, out_pdf: Path) -> bool:
                 parts.append(
                     f'<img src="data:{ctype};base64,{b64}" style="{pos}object-fit:contain;" />'
                 )
-            elif sh.shape_type == 1:  # AUTO_SHAPE (rectangles & hairline rules)
+            elif sh.shape_type == 1:  # AUTO_SHAPE
                 fill_css = "transparent"
                 try:
-                    if sh.fill.type == 1:  # SOLID
+                    if sh.fill.type == 1:
                         fill_css = _rgb_hex(sh.fill.fore_color.rgb, "transparent")
                 except Exception:
                     pass
@@ -342,7 +361,7 @@ def export_prs_to_pdf(prs: Any, out_pdf: Path) -> bool:
                 parts.append(f'<div style="{pos}background:{fill_css};border:{border_css};"></div>')
             elif sh.has_text_frame:
                 paras: List[str] = []
-                for idx, p in enumerate(sh.text_frame.paragraphs):
+                for p in sh.text_frame.paragraphs:
                     align_map = {
                         PP_ALIGN.CENTER: "center",
                         PP_ALIGN.RIGHT: "right",
@@ -433,6 +452,11 @@ def build_deck() -> None:
     messy_res = json.loads((RESULTS / "messy_unsat_eval_results.json").read_text(encoding="utf-8"))
     poker_frontier = json.loads((RESULTS / "poker_frontier_results.json").read_text(encoding="utf-8"))
     bj_sim = json.loads((RESULTS / "blackjack_sim_results.json").read_text(encoding="utf-8"))
+    curve_rows = [
+        json.loads(line)
+        for line in (RESULTS / "v2_full_train_curve.jsonl").read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
 
     e150 = sched_res["eval_150"]
     v0 = e150["v0_base"]["summary"] if e150.get("v0_base") else DEFAULT_V0_V1["v0_base"]
@@ -456,22 +480,21 @@ def build_deck() -> None:
 
     try:
         # =====================================================================
-        # SLIDE 1 — TITLE, TEAM & PROBLEM
+        # SLIDE 1 — TITLE, TEAM & PROBLEM (ULTRA-CLEAN VISUAL OPENER)
         # =====================================================================
         s1 = prs.slides.add_slide(blank)
         set_bg(s1)
 
-        # Left editorial identity block
         add_line(s1, 0.75, 1.35, 0.08, 4.75, NAVY)
         add_text(s1, 1.08, 1.35, 7.1, 0.30, "AGENTIC AI CAPSTONE  ·  TEAM VERISOLVE-RL", size=11, bold=True, color=NAVY)
         add_text(
             s1,
             1.08,
-            1.78,
+            1.80,
             7.1,
             1.75,
             "VeriSolve-RL:\nAgents That Write and\nVerify Their Own Math",
-            size=36,
+            size=38,
             bold=True,
             color=INK,
             line_spacing=1.12,
@@ -479,15 +502,14 @@ def build_deck() -> None:
         add_text(
             s1,
             1.08,
-            3.86,
-            7.0,
-            1.10,
-            "Problem: Pure LLMs fail silently at exact rules and math — "
-            "double-booking schedules, hallucinating rosters when rules clash, "
-            "and bleeding value in stochastic strategy games.",
+            3.92,
+            6.8,
+            0.90,
+            "Pure LLMs fail silently on exact rules and math — breaking schedules, "
+            "fabricating impossible rosters, and bleeding value in strategy games.",
             size=16,
             color=BODY,
-            line_spacing=1.24,
+            line_spacing=1.26,
         )
 
         add_line(s1, 1.08, 5.10, 6.8, 0.015, RULE)
@@ -504,24 +526,24 @@ def build_deck() -> None:
             color=INK,
         )
 
-        # Right clean baseline-failure column (proves the problem visually)
-        add_line(s1, 8.48, 1.35, 0.015, 4.75, RULE)
-        add_text(s1, 8.85, 1.35, 3.7, 0.28, "PURE-LLM BASELINE REALITY", size=10.5, bold=True, color=CRIMSON)
+        # Right visual baseline failure column (concise, high contrast)
+        add_line(s1, 8.55, 1.35, 0.015, 4.75, RULE)
+        add_text(s1, 8.95, 1.35, 3.6, 0.28, "PURE-LLM BASELINE (GEMINI)", size=10.5, bold=True, color=CRIMSON)
 
         fail_stats = [
-            ("0%", "Exact optimal on 30 extra-hard OOD schedules & 30 poker spots (Gemini Pure-LLM)"),
-            ("33%", "Hallucinated fake schedules on impossible workplace requests (5 / 15)"),
-            ("55.7", "Chips EV lost per hand on OOD Texas Hold'em (0% on 4×4 Nash equilibria)"),
+            ("0%", "Optimal on 30 OOD schedules & 30 poker spots"),
+            ("33%", "Fake rosters invented on impossible requests"),
+            ("55.7", "Chips EV lost per hand in OOD poker"),
         ]
         for i, (big, desc) in enumerate(fail_stats):
-            sy = 1.82 + i * 1.48
-            add_text(s1, 8.85, sy, 3.7, 0.62, big, size=36, bold=True, color=CRIMSON)
-            add_text(s1, 8.85, sy + 0.65, 3.7, 0.70, desc, size=12.8, color=BODY)
+            sy = 1.88 + i * 1.44
+            add_text(s1, 8.95, sy, 3.6, 0.62, big, size=38, bold=True, color=CRIMSON)
+            add_text(s1, 8.95, sy + 0.66, 3.6, 0.60, desc, size=13.5, color=BODY)
 
         add_text(
             s1,
             0.75,
-            7.02,
+            7.04,
             11.83,
             0.28,
             "December 2, 2026   ·   github.com/Danielreyes2/neuro-symbolic-agent",
@@ -532,236 +554,255 @@ def build_deck() -> None:
             s1,
             "TALKING SCRIPT (~45s):\n"
             "Hi everyone — we are Team VeriSolve-RL: Daniel Reyes, Joe Mota, Gerardo Sillas, and Rogelio Lozano. "
-            "Our project addresses a core reliability failure of LLMs: pure text models fail silently whenever exact rules or math matter. "
-            "In our own baseline tests, Gemini 3.5 Flash-Lite guessing in text scored 0% exact optimal on 30 extra-hard schedules and 30 hard poker spots, "
-            "hallucinated illegal rosters 33% of the time when a schedule was physically impossible, and lost 55.7 chips per hand in poker. "
-            "VeriSolve-RL replaces text guessing with a closed-loop neuro-symbolic agent that writes, executes, and mathematically verifies its own Python solvers.",
+            "Our project tackles a core failure of pure LLMs: they fail silently whenever exact rules or math matter. "
+            "In our baseline tests, Gemini 3.5 Flash-Lite guessing in pure text scored 0% exact optimal on 30 extra-hard schedules and 30 hard poker spots, "
+            "hallucinated illegal rosters 33% of the time on impossible workplace requests, and lost 55.7 chips per hand in poker. "
+            "VeriSolve-RL replaces text guessing with a closed-loop neuro-symbolic agent that writes, runs, and mathematically verifies its own Python solvers.",
         )
 
         # =====================================================================
-        # SLIDE 2 — OBJECTIVE, WHAT IT DOES (INPUT->OUTPUT), HARDEST PART & LIMITS
+        # SLIDE 2 — OBJECTIVE, VISUAL PIPELINE, HARDEST PART (WITH GRPO CURVE) & LIMITS
         # =====================================================================
         s2 = prs.slides.add_slide(blank)
         set_bg(s2)
         add_header(
             s2,
-            "Objective, Pipeline & Technical Challenges",
-            "Verified scheduling & game co-pilots via closed-loop code synthesis",
+            "Objective, Agent Loop & Technical Challenges",
+            "Private verified scheduling & exact game co-pilots via code synthesis",
         )
 
-        # Objective + Intended User line
+        # Short 1-line objective
         add_text(
             s2,
             0.75,
-            1.38,
+            1.36,
             11.83,
-            0.48,
-            "Objective & Users:  Give shift/operations managers private, zero-hallucination schedules from plain English or CSV — "
-            "and strategy-game players exact, risk-managed EV decisions using one shared AST-sandboxed agent.",
-            size=13.5,
-            bold=False,
+            0.34,
+            "Users & Goal:  Private, zero-hallucination shift schedules for ops managers — plus exact EV decision co-pilots for strategy games.",
+            size=13.8,
             color=BODY,
         )
 
-        # Concrete Input -> Agent Loop -> Output diagram (3 crisp boxes)
-        flow = [
-            (
-                "CONCRETE INPUT",
-                "Messy Slack / CSV Roster",
-                "\"4 nurses, 6 ER shifts, 8AM clash,\nMaya can't work nights — min cost\"\n(or live Poker / Blackjack state)",
-                RULE,
-                BG,
-                MUTED,
-            ),
-            (
-                "CLOSED-LOOP AGENT",
-                "Synthesize → Run → Verify",
-                "Writes bespoke OR-Tools / Z3 / LP code\nRuns in 1.5s AST-whitelisted sandbox\nIndependent grader checks rules & cost\nSelf-repairs (≤3 turns) or branches UNSAT",
-                NAVY,
-                SURFACE,
-                NAVY,
-            ),
-            (
-                "VERIFIED OUTPUT",
-                "Optimal Plan or Formal Proof",
-                "Feasible: Exact min-cost roster (<1s)\nImpossible: Z3 UNSAT conflict proof\n+ CP-SAT Cheapest-Fix table (0% fakes)\nGames: Exact Nash / DP + Kelly bet",
-                TEAL,
-                BG,
-                TEAL,
-            ),
+        # Clean 4-step Visual Pipeline Diagram (Input -> Synthesize -> Sandbox & Verify -> Output)
+        nodes = [
+            ("INPUT", "Slack / CSV Roster", "\"4 nurses, 6 ER shifts,\n8AM clash, min cost\"", RULE, BG, MUTED),
+            ("SYNTHESIZE", "Custom Python", "Writes bespoke OR-Tools,\nZ3, or Nash LP code", NAVY, SURFACE, NAVY),
+            ("VERIFY", "1.5s AST Sandbox", "Blocks exploits (-1.0) +\nrecomputes true cost", NAVY, SURFACE, NAVY),
+            ("OUTPUT", "Verified Result", "Optimal roster (<1s) OR\nZ3 UNSAT + Cheapest-Fix", TEAL, BG, TEAL),
         ]
-        bw, bh, bgap = 3.68, 1.92, 0.39
-        fy = 1.98
-        for i, (tag, head, body, border, fill, accent) in enumerate(flow):
-            fx = 0.75 + i * (bw + bgap)
-            add_rect(s2, fx, fy, bw, bh, fill_color=fill, border_color=border, border_pt=1.5 if i > 0 else 1.0)
-            add_line(s2, fx, fy, bw, 0.045, accent)
-            add_text(s2, fx + 0.16, fy + 0.14, bw - 0.32, 0.22, tag, size=9.5, bold=True, color=accent)
-            add_text(s2, fx + 0.16, fy + 0.38, bw - 0.32, 0.28, head, size=14.2, bold=True, color=INK)
-            add_text(s2, fx + 0.16, fy + 0.74, bw - 0.32, 1.08, body, size=11.8, color=BODY, line_spacing=1.28)
-            if i < 2:
-                add_text(s2, fx + bw + 0.03, fy + 0.72, bgap - 0.06, 0.40, "→", size=22, bold=True, color=MUTED, align=PP_ALIGN.CENTER)
+        nw, nh, ngap = 2.66, 1.38, 0.395
+        ny = 1.84
+        for i, (tag, head, sub, border, fill, accent) in enumerate(nodes):
+            nx = 0.75 + i * (nw + ngap)
+            add_rect(s2, nx, ny, nw, nh, fill_color=fill, border_color=border, border_pt=1.5 if i in (1, 2, 3) else 1.0)
+            add_line(s2, nx, ny, nw, 0.045, accent)
+            add_text(s2, nx + 0.14, ny + 0.12, nw - 0.28, 0.20, tag, size=9, bold=True, color=accent)
+            add_text(s2, nx + 0.14, ny + 0.34, nw - 0.28, 0.28, head, size=14, bold=True, color=INK)
+            add_text(s2, nx + 0.14, ny + 0.68, nw - 0.28, 0.62, sub, size=11.6, color=BODY, line_spacing=1.22)
+            if i < 3:
+                add_text(s2, nx + nw + 0.03, ny + 0.46, ngap - 0.06, 0.38, "→", size=20, bold=True, color=MUTED, align=PP_ALIGN.CENTER)
 
-        add_line(s2, 0.75, 4.10, 11.83, 0.015, RULE)
-
-        # Bottom Left: Hardest Technical Challenge & How We Solved It
-        add_text(s2, 0.75, 4.24, 6.25, 0.28, "HARDEST TECHNICAL CHALLENGE & HOW WE SOLVED IT", size=10.5, bold=True, color=NAVY)
-        add_simple_list(
+        # Clean visual feedback return arrow underneath (Verify -> Synthesize)
+        x_syn = 0.75 + 1 * (nw + ngap) + nw / 2
+        x_ver = 0.75 + 2 * (nw + ngap) + nw / 2
+        ly = ny + nh + 0.38
+        add_line(s2, x_ver, ny + nh, 0.02, 0.38, TEAL)
+        add_line(s2, x_syn, ly, x_ver - x_syn + 0.02, 0.02, TEAL)
+        add_line(s2, x_syn, ny + nh + 0.06, 0.02, 0.34, TEAL)
+        add_text(s2, x_syn - 0.14, ny + nh - 0.05, 0.28, 0.22, "▲", size=10, color=TEAL, align=PP_ALIGN.CENTER)
+        add_text(
             s2,
-            0.75,
-            4.56,
-            6.25,
-            2.30,
-            [
-                ("Zero-trust execution & anti-hacking:", "Static ast.parse() whitelist blocks os/subprocess/open/eval/dunders & grader files (-1.0); 1.5s spawned child + independent cost/rule recomputation stops reward hacking."),
-                ("Loop-safe Z3 UNSAT proofs:", "AST auto-rewrites s.add() into uniquely counter-labeled assert_and_track() so loops never collide during conflict extraction."),
-                ("RL truncation bug (58% → 0%):", "Prose clipped 58% of GRPO rollouts at 1,024 tokens; code-only prompting + 1,536 tokens cut truncation to 0% and 4×'d early reward."),
-            ],
-            size=12.6,
-            gap=10,
-            line_spacing=1.18,
+            x_syn + 0.05,
+            ly + 0.05,
+            x_ver - x_syn - 0.10,
+            0.24,
+            "Self-repair on error (≤3 turns)",
+            size=10.8,
+            bold=True,
+            color=TEAL,
+            align=PP_ALIGN.CENTER,
         )
 
-        add_line(s2, 7.22, 4.24, 0.015, 2.60, RULE)
+        # Downward branch indicator for UNSAT under Output
+        x_out = 0.75 + 3 * (nw + ngap) + 0.12
+        add_text(
+            s2,
+            x_out,
+            ny + nh + 0.12,
+            nw - 0.12,
+            0.44,
+            "Impossible? → Z3 UNSAT Core\n+ CP-SAT Cheapest-Fix (0% fakes)",
+            size=10.5,
+            bold=True,
+            color=AMBER,
+        )
 
-        # Bottom Right: Honest Remaining Limitations
-        add_text(s2, 7.46, 4.24, 5.12, 0.28, "IMPORTANT REMAINING LIMITATIONS", size=10.5, bold=True, color=AMBER)
+        add_line(s2, 0.75, 4.02, 11.83, 0.015, RULE)
+
+        # Bottom-Left: Compact GRPO Training Curve Visual + 3 punchy challenge bullets
+        p2_curve = tmp_png()
+        plot_training_mini(p2_curve, curve_rows)
+        s2.shapes.add_picture(str(p2_curve), Inches(0.68), Inches(4.46), width=Inches(3.65))
+
+        add_text(s2, 0.75, 4.18, 7.6, 0.26, "HARDEST TECHNICAL CHALLENGES & SOLUTIONS", size=10, bold=True, color=NAVY)
         add_simple_list(
             s2,
-            7.46,
-            4.56,
-            5.12,
+            4.50,
+            4.52,
+            3.95,
             2.30,
             [
-                ("Local 8B OOD ceiling:", "Reaches 56.7% Pass@1 (60% Pass@3) on larger unseen schedules vs 96.7% with Gemini in our sandbox."),
-                ("Poker RL session timeout:", "Colab L4 Poker GRPO hit 100% Turn optimal by step 138 but hit the 5.5-hr cap before saving weights (Poker OOD uses Gemini + sandbox)."),
-                ("Ambiguous English parsing:", "13.3% extraction errors remain on highly ambiguous Slack requests (86.7% overall, 0% UNSAT fakes)."),
+                ("Anti-hacking & safety:", "AST whitelist + 1.5s kill + independent cost check (-1.0 unsafe)."),
+                ("Z3 loop collisions:", "AST rewrites s.add() into counter-labeled assert_and_track()."),
+                ("Truncation bug:", "Code-only 1,536-token RL cut clipping 58% → 0% (4× reward)."),
             ],
-            size=12.6,
-            gap=10,
-            line_spacing=1.18,
+            size=12.4,
+            gap=14,
+            line_spacing=1.20,
+        )
+
+        add_line(s2, 8.66, 4.18, 0.015, 2.66, RULE)
+
+        # Bottom-Right: Remaining Limitations (ultra-concise 1-2 line bullets)
+        add_text(s2, 8.92, 4.18, 3.66, 0.26, "REMAINING LIMITATIONS", size=10, bold=True, color=AMBER)
+        add_simple_list(
+            s2,
+            8.92,
+            4.52,
+            3.66,
+            2.30,
+            [
+                ("Local 8B OOD gap:", "57% Pass@1 vs. 97% Gemini+Sandbox on larger grids."),
+                ("Poker RL cap:", "Colab 5.5-hr timeout → Poker OOD uses Gemini+Sandbox."),
+                ("Ambiguous Slack:", "13% parse misses on messy English (87% overall)."),
+            ],
+            size=12.4,
+            gap=14,
+            line_spacing=1.20,
         )
 
         add_footer(s2, 2)
         add_notes(
             s2,
             "TALKING SCRIPT (~65s):\n"
-            "Our objective is to give shift managers private, zero-hallucination schedules from plain English or CSV, "
-            "and show the same verified-tool pattern works for stochastic games like Poker and Blackjack. "
-            "Here is the concrete input-to-output loop: a manager pastes a messy hospital roster; the agent writes custom OR-Tools or Z3 Python, "
-            "runs it inside our 1.5-second AST-whitelisted sandbox, independently checks every rule and dollar cost, and self-repairs up to 3 turns. "
-            "If the roster is feasible, it returns the minimum-cost schedule in under a second; if impossible, it autonomously branches to a Z3 UNSAT conflict proof and CP-SAT Cheapest-Fix table. "
-            "The hardest engineering challenge was preventing reward hacking, unsafe code execution, Z3 loop-label collisions, and RL token truncation — "
-            "which we solved via static AST whitelisting, independent grading, counter-indexed Z3 rewriting, and code-only 1,536-token rollouts. "
-            "We also note three real limitations honestly: our local 8B model still trails frontier+sandbox on Extra-Hard OOD (57% vs 97%), "
-            "our Poker GRPO run timed out on Colab at 5.5 hours before saving weights, and ambiguous English still causes 13% extraction misses.",
+            "Our goal is private, zero-hallucination scheduling for operations managers, plus exact EV decision co-pilots for strategy games. "
+            "Follow the visual loop: a manager pastes a messy hospital roster; the agent writes custom OR-Tools or Z3 Python, executes it in our 1.5-second AST-whitelisted sandbox, "
+            "independently checks every rule and dollar cost, and self-repairs up to 3 turns. Feasible rosters solve in under a second; impossible ones trigger a Z3 UNSAT proof and Cheapest-Fix table. "
+            "Below you see our real 250-step GRPO training curve climbing from +0.31 to +0.70 after we solved our three hardest bugs: zero-trust AST whitelisting plus independent grading to block reward hacking, "
+            "counter-indexed Z3 assert_and_track rewriting to stop loop collisions, and code-only 1,536-token prompting that cut truncation from 58% to 0%. "
+            "On the right are three honest limits: local 8B still trails Gemini+Sandbox on Extra-Hard OOD (57% vs 97%), our Colab Poker GRPO hit the 5.5-hour session cap before saving weights, and ambiguous English causes 13% parse misses.",
         )
 
         # =====================================================================
-        # SLIDE 3 — CONTRIBUTIONS, MODEL CHOICES & TEAM BREAKDOWN
+        # SLIDE 3 — VISUAL EVIDENCE, 3-ROLE MODEL STRIP & CLEAN TEAM CONTRIBUTIONS
         # =====================================================================
         s3 = prs.slides.add_slide(blank)
         set_bg(s3)
         add_header(
             s3,
             "Contributions, Model Choices & Team Credit",
-            "Advancing reliability beyond pure LLMs with right-sized models",
+            "Right-sized models + verified solvers beat pure LLM scale",
         )
 
-        # Top-Left: High-DPI verification evidence chart
+        # Top-Left: Crisp 300-DPI Scheduling Evidence Chart
         p3 = tmp_png()
         plot_contribution_chart(
             p3,
             v0_150=v0["overall"]["pass_at_1"] * 100,
             v2_150=v2["overall"]["pass_at_1"] * 100,
             gem_pure_ood=fs["pure_llm"]["summary"]["overall"]["pass_at_1"] * 100,
-            v0_ood=ood["v0_base"]["summary"]["overall"]["pass_at_1"] * 100,
             v2_ood=ood["v2_full_curriculum_grpo"]["summary"]["overall"]["pass_at_1"] * 100,
             gem_sb_ood=fs["code_sandbox"]["summary"]["overall"]["pass_at_1"] * 100,
             messy_pure_feas=messy_res["pure_llm"]["summary"]["feasible_optimal_rate"] * 100,
             messy_app_feas=messy_res["app_2stage"]["summary"]["feasible_optimal_rate"] * 100,
         )
-        s3.shapes.add_picture(str(p3), Inches(0.65), Inches(1.40), width=Inches(6.20))
+        s3.shapes.add_picture(str(p3), Inches(0.65), Inches(1.34), width=Inches(6.15))
 
-        # Bottom-Left: Explicit Model Choice Justification (Small vs Frontier vs Exact DP)
-        add_line(s3, 0.75, 4.54, 6.05, 0.015, RULE)
-        add_text(s3, 0.75, 4.64, 6.05, 0.26, "WHY THIS HYBRID MODEL & SOLVER DESIGN MAKES SENSE", size=10, bold=True, color=NAVY)
+        # Middle-Left: Clean Visual Multi-Domain Stat Callout Bar (Poker + Blackjack)
         ev_ratio = poker_frontier["pure_llm"]["mean_ev_loss"] / poker_frontier["code_sandbox"]["mean_ev_loss"]
         bj_best = bj_sim["policies"][-1]["edge_pct"]
         bj_basic = next(r for r in bj_sim["policies"] if r["policy"] == "basic_strategy")["edge_pct"]
-        add_simple_list(
-            s3,
-            0.75,
-            4.94,
-            6.05,
-            2.00,
-            [
-                ("Small 8B (Qwen3-8B QLoRA):", "Private offline rosters, $0 API cost, 1× L4 GPU; 3-stage GRPO hits 78% (4.7× Base, 10× Hard, -40% latency)."),
-                ("Frontier + Sandbox (not a wrapper):", f"Lifts Gemini 0% → 97% OOD scheduling, 33% → 0% UNSAT fakes, and cuts OOD Poker EV loss {ev_ratio:.0f}× (55.65 → 0.19)."),
-                ("Exact Shoe DP (Blackjack):", f"<1ms provably exact math ({bj_basic:+.2f}% → {bj_best:+.2f}% over 1.5M rounds) — no RL approximation needed."),
-            ],
-            size=12.0,
-            gap=8,
-            line_spacing=1.16,
-        )
+
+        add_rect(s3, 0.75, 4.22, 2.90, 0.78, fill_color=SURFACE, border_color=RULE, border_pt=1.0)
+        add_line(s3, 0.75, 4.22, 2.90, 0.04, NAVY)
+        add_text(s3, 0.90, 4.30, 1.05, 0.44, f"{ev_ratio:.0f}×", size=24, bold=True, color=NAVY)
+        add_text(s3, 1.92, 4.32, 1.65, 0.56, "Lower Poker EV loss\n(55.7 → 0.19 chips)", size=10.5, color=BODY)
+
+        add_rect(s3, 3.85, 4.22, 2.95, 0.78, fill_color=SURFACE, border_color=RULE, border_pt=1.0)
+        add_line(s3, 3.85, 4.22, 2.95, 0.04, TEAL)
+        add_text(s3, 3.98, 4.30, 1.32, 0.44, f"{bj_best:+.2f}%", size=22, bold=True, color=TEAL)
+        add_text(s3, 5.26, 4.32, 1.48, 0.56, f"Blackjack DP edge\n(vs {bj_basic:+.2f}% basic)", size=10.5, color=BODY)
+
+        # Bottom-Left: Clean 3-Column Visual Model Choice Justification (Minimal words!)
+        add_text(s3, 0.75, 5.16, 6.05, 0.24, "MODEL CHOICES (WHY EACH ROLE FITS)", size=9.8, bold=True, color=NAVY)
+        roles = [
+            ("Local 8B GRPO", "Private offline rosters,\n$0 API, 1× L4 GPU\n(78% eval, -40% time)", TEAL),
+            ("Gemini + Sandbox", "Not a wrapper: 0→97%\nOOD, 0% UNSAT fakes,\n291× Poker gain", NAVY),
+            ("Exact Shoe DP", "<1ms provably exact\nBlackjack (1.5M rds) —\nno RL approx. needed", INK),
+        ]
+        for i, (rt, rd, rc) in enumerate(roles):
+            rx = 0.75 + i * 2.06
+            add_line(s3, rx, 5.46, 1.90, 0.035, rc)
+            add_text(s3, rx, 5.56, 1.92, 0.26, rt, size=11.5, bold=True, color=rc)
+            add_text(s3, rx, 5.84, 1.92, 0.98, rd, size=10.6, color=BODY, line_spacing=1.22)
 
         # Vertical Divider
-        add_line(s3, 7.04, 1.42, 0.015, 5.45, RULE)
+        add_line(s3, 7.06, 1.38, 0.015, 5.48, RULE)
 
-        # Top-Right: Team Contributions (Every Member Explicitly Named)
-        add_text(s3, 7.28, 1.42, 5.30, 0.26, "WHAT OUR TEAM BUILT (INDIVIDUAL CONTRIBUTIONS)", size=10.5, bold=True, color=TEAL)
+        # Top-Right: Crisp 1-Line Team Contributions
+        add_text(s3, 7.32, 1.38, 5.26, 0.26, "WHAT OUR TEAM BUILT", size=10.5, bold=True, color=TEAL)
         add_simple_list(
             s3,
-            7.28,
+            7.32,
             1.74,
-            5.30,
-            3.35,
+            5.26,
+            3.25,
             [
-                ("Daniel Reyes:", "AST <1.5s sandbox & loop-safe Z3 UNSAT rewriter, anti-hacking validator, 3-stage GRPO RL (Qwen3-8B) & OOD/Messy-UNSAT evals, CP-SAT Cheapest-Fix."),
-                ("Joe Mota:", "Blackjack Exact-DP integration, Kelly/Risk-of-Ruin guardrails, Close-Call alerts, SQLite EV-regret memory & Playwright browser agent (extending tablesense-blackjack-agent)."),
-                ("Gerardo Sillas:", "Texas Hold'em Poker domain (isolated poker_tools, OR-Tools GLOP 4×4 Nash LP, HUNL 4-bot Arena) & cross-domain benchmark testing."),
-                ("Rogelio Lozano:", "Unified 3-tab Gradio UI, live web tables, 1-command offline launcher, unified test suite & presentation/video production."),
+                ("Daniel Reyes:", "AST <1.5s sandbox, loop-safe Z3 UNSAT rewriter, anti-hacking validator, 3-stage GRPO RL & Cheapest-Fix."),
+                ("Joe Mota:", "Blackjack Exact-DP, Kelly/Risk-of-Ruin guardrails, SQLite EV-regret memory & Playwright browser agent."),
+                ("Gerardo Sillas:", "Poker domain (isolated poker_tools, OR-Tools GLOP 4×4 Nash LP, HUNL Arena) & benchmarks."),
+                ("Rogelio Lozano:", "Unified 3-tab Gradio UI, live web tables, offline launcher, test suite & video/deck production."),
             ],
-            size=12.3,
-            gap=11,
-            line_spacing=1.18,
-            lead_color=INK,
+            size=12.8,
+            gap=15,
+            line_spacing=1.22,
         )
 
-        # Bottom-Right: Reused Components (Explicit Separation from Our Work)
-        add_line(s3, 7.28, 5.18, 5.30, 0.015, RULE)
-        add_text(s3, 7.28, 5.30, 5.30, 0.26, "REUSED MODELS, SOFTWARE & CREDITS", size=10, bold=True, color=MUTED)
-        add_text(
+        # Bottom-Right: Compact Reused Components Strip
+        add_line(s3, 7.32, 5.16, 5.26, 0.015, RULE)
+        add_text(s3, 7.32, 5.30, 5.26, 0.24, "REUSED COMPONENTS & CREDITS", size=9.8, bold=True, color=MUTED)
+        add_simple_list(
             s3,
-            7.28,
+            7.32,
             5.60,
-            5.30,
-            1.28,
-            "Base Models: Qwen/Qwen3-8B (Apache-2.0), gemini-3.5-flash-lite API.\n"
-            "RL & Solvers: Unsloth, vLLM, TRL, Google OR-Tools, Z3, treys.\n"
-            "UI & Prior Work: Gradio, Playwright, JoeMota/tablesense-blackjack-agent.\n"
-            "AI Assistance: Google Antigravity (details in slide notes & README).",
-            size=11.6,
-            color=BODY,
+            5.26,
+            1.25,
+            [
+                ("Models & RL:", "Qwen/Qwen3-8B, gemini-3.5-flash-lite, Unsloth, vLLM, TRL."),
+                ("Solvers & UI:", "OR-Tools, Z3, treys, Gradio, Playwright."),
+                ("Prior & AI:", "JoeMota/tablesense-blackjack-agent; Google Antigravity (notes/README)."),
+            ],
+            size=11.4,
+            gap=8,
+            line_spacing=1.18,
+            lead_color=BODY,
         )
 
         add_footer(s3, 3)
         add_notes(
             s3,
             "TALKING SCRIPT (~70s):\n"
-            "Our contributions combine deliberate model selection with verifiable symbolic engineering. "
-            "First, we trained a small local 8B model (Qwen3-8B QLoRA) with 250 steps of 3-stage GRPO so sensitive hospital rosters stay private and offline at zero API cost — "
-            "lifting 150-eval Pass@1 from 17% to 78% (10x on Hard) and OOD from 7% to 57% (beating Pure-LLM Gemini's 0%). "
-            "Second, when we pair a frontier model (Gemini 3.5 Flash-Lite) with our sandbox — not as a wrapper, but as an execution-verified pipeline — "
-            "it advances OOD scheduling from 0% to 97%, eliminates UNSAT hallucinations (33% down to 0%), and cuts Poker OOD EV loss 291x. "
-            "Third, for Blackjack we chose exact <1ms finite-shoe DP over RL approximation, flipping -0.60% basic strategy to +0.50% across 1.5 million rounds. "
-            "On the right you can see each teammate's specific contribution — Daniel on the sandbox/Z3/GRPO core, Joe on Blackjack DP/risk/memory/browser automation, "
-            "Gerardo on Poker Nash LP/Arena, and Rogelio on the unified UI, QA suite, and demo production — clearly separated from reused open-source models and libraries. "
-            "Now let's watch our 5-minute demo video showing all of this running live.",
+            "Our design pairs each task with the right model rather than wrapping a single API. "
+            "On the left you can see our measured scheduling gains alongside Poker (291x lower EV loss) and Blackjack (+0.50% simulated edge). "
+            "We trained a small local 8B model (Qwen3-8B QLoRA) via 3-stage GRPO so sensitive rosters run privately offline at zero API cost on a single GPU — jumping from 17% to 78% (10x on Hard, 40% faster) and beating Pure-LLM Gemini on OOD (57% vs 0%). "
+            "When we pair Gemini with our AST sandbox, it advances OOD scheduling from 0% to 97%, eliminates UNSAT hallucinations, and cuts Poker EV loss 291x. "
+            "And for Blackjack, exact <1ms finite-shoe DP beats RL approximation cleanly. "
+            "On the right is each member's contribution — Daniel, Joe, Gerardo, and Rogelio — separated cleanly from reused models, solvers, and AI-assistance credits in our notes and README. "
+            "Now let's watch our 5-minute demo video.",
         )
 
         prs.save(str(OUT_PPTX))
-        print(f"Saved rubric-compliant 3-slide deck -> {OUT_PPTX}")
+        print(f"Saved visual 3-slide deck -> {OUT_PPTX}")
         export_prs_to_pdf(prs, OUT_PDF)
     finally:
         for f in tmp_files:
