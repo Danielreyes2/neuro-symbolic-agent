@@ -1,0 +1,14 @@
+# GPU GRPO Reinforcement Learning training dependencies (Google Colab NVIDIA L4 24 GB / CUDA)
+unsloth
+unsloth_zoo
+vllm
+vllm-bnb-plugin
+trl
+datasets
+transformers
+accelerate
+peft
+bitsandbytes
+ortools>=9.11
+z3-solver>=4.13
+treys>=0.1.8
