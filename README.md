@@ -12,6 +12,7 @@ VeriSolve-RL is a closed-loop neuro-symbolic agentic system that teaches LLMs to
 
 | Category | File / Folder | What It Is |
 |---|---|---|
+| **Team Submission & Video Guide** | [SUBMISSION_AND_VIDEO_CHECKLIST.md](SUBMISSION_AND_VIDEO_CHECKLIST.md) | **Start here for teammates:** Blackboard upload list, 5-min video rules/shot list, speaker split & `.mp4` export |
 | **Presentation Slides (Editable)** | [VeriSolve_RL_Presentation.pptx](VeriSolve_RL_Presentation.pptx) | Final **3-slide** rubric presentation (`<= 3 min`) with speaking script, references & AI credits in slide notes |
 | **Presentation Slides (PDF)** | [VeriSolve_RL_Presentation.pdf](VeriSolve_RL_Presentation.pdf) | Pixel-matching PDF export of the 3-slide deck |
 | **Slide & Video Scripts** | [PRESENTATION_SCRIPT.md](PRESENTATION_SCRIPT.md) · [VIDEO_RECORDING_GUIDE.md](VIDEO_RECORDING_GUIDE.md) | 3-minute slide speaking script + minute-by-minute 5-minute demo video shot list & live narration guide |
